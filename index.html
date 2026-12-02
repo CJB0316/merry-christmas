@@ -60,8 +60,8 @@ body{
   z-index:2;                 /* 位于雪花（同层、DOM 更后）与全部 UI 之下 */
   pointer-events:none;       /* 绝不拦截礼盒点击与按钮 */
   /* 主体（金色粒子树/文字）所在的中部区域二次弱化，避免与主体抢视觉 */
-  -webkit-mask-image:radial-gradient(ellipse 62% 52% at 50% 54%, rgba(0,0,0,.80) 0%, rgba(0,0,0,.88) 58%, rgba(0,0,0,1) 100%);
-  mask-image:radial-gradient(ellipse 62% 52% at 50% 54%, rgba(0,0,0,.80) 0%, rgba(0,0,0,.88) 58%, rgba(0,0,0,1) 100%);
+  -webkit-mask-image:radial-gradient(ellipse 62% 52% at 50% 54%, rgba(0,0,0,.90) 0%, rgba(0,0,0,.94) 58%, rgba(0,0,0,1) 100%);
+  mask-image:radial-gradient(ellipse 62% 52% at 50% 54%, rgba(0,0,0,.90) 0%, rgba(0,0,0,.94) 58%, rgba(0,0,0,1) 100%);
   -webkit-user-select:none;
   user-select:none;
 }
@@ -2213,7 +2213,7 @@ function applyCanvasSize(){
    ============================================================ */
 var CR = {
   cv:null, ctx:null, W:0, H:0, dpr:1,
-  cols:[], fs:12, lh:16, tail:26, peak:0.105,
+  cols:[], fs:12, lh:16, tail:26, peak:0.16,
   raf:0, last:0, on:false, frozen:false
 };
 
@@ -2254,13 +2254,13 @@ var CODE_LINES = [
 function crRand(a, b){ return a + Math.random() * (b - a); }
 
 function crFontSize(w){
-  if(w < 700) return Math.max(11, Math.min(13, w * 0.0307));
-  return Math.max(13, Math.min(16, w * 0.0078));
+  if(w < 700) return Math.max(12, Math.min(14.5, w * 0.0333));
+  return Math.max(14, Math.min(17, w * 0.0083));
 }
 
 function crColCount(w){
-  if(w < 700) return Math.round(Math.max(8, Math.min(12, w / 34)));
-  return Math.round(Math.max(20, Math.min(28, w / 72)));
+  if(w < 700) return Math.round(Math.max(8, Math.min(12, w / 35)));
+  return Math.round(Math.max(20, Math.min(28, w / 70)));
 }
 
 function crBuildCols(){
@@ -2271,7 +2271,7 @@ function crBuildCols(){
     var lines = [], len = CR.tail + 8;
     for(var j = 0; j < len; j++) lines.push(CODE_LINES[(start + j) % CODE_LINES.length]);
     CR.cols.push({
-      x: i * gap + gap * 0.5 + (Math.random() - 0.5) * gap * 0.18,
+      x: i * gap + gap * 0.5 + (Math.random() - 0.5) * gap * 0.08,
       y: crRand(-CR.H * 0.42, CR.H),
       v: crRand(CR.H * 0.010, CR.H * 0.042),
       lines: lines
