@@ -1195,7 +1195,8 @@ var ST = {
   nebW: 0,
   burst: 0,
   textKey: null,
-  horizon: 1
+  horizon: 1,
+  snowAuto: false      /* 本次进入 name 阶段是否已自动撒过雪 */
 };
 
 function updateTimeline(time){
@@ -1211,6 +1212,9 @@ function updateTimeline(time){
     acc += d;
   }
   pp = clamp(pp, 0, 1);
+
+  /* 离开 name 阶段即复位，使每圈姓名出现时才允许自动撒雪一次 */
+  if(phase !== 'name' && ST.snowAuto) ST.snowAuto = false;
 
   ST.phase = phase;
   ST.pp = pp;
@@ -1240,6 +1244,12 @@ function updateTimeline(time){
     textW = k1 * k2;
     treeW = 1 - textW;
     ST.textKey = 'name';
+
+    /* 姓名渐显后自动撒雪：进入 name 且 pp 越过 0.15 时触发，每进入一次仅一次 */
+    if(!ST.snowAuto && pp >= 0.15){
+      ST.snowAuto = true;
+      snowAutoBurst();
+    }
   }
   else if(phase === 'wish'){
     grow = 1;
@@ -1784,6 +1794,28 @@ function snowLoop(now){
     snowRAF = null;
     snowCtx.clearRect(0, 0, w, h);
   }
+}
+
+/* 姓名阶段自动撒雪：与按钮共用 snowBurst，额外做降级判断与总量限流 */
+function snowAutoBurst(){
+  /* 减少动态模式：不自动撒雪（手动按钮仍可用） */
+  if(REDUCED) return;
+  /* 渲染降级（无 WebGL 回退）或最低端设备分级：不自动撒雪，保帧率 */
+  if(!GL_OK) return;
+  if(QUALITY.tier === 0) return;
+  if(!snowCv) return;
+  if(!snowCtx){
+    try{ snowCtx = snowCv.getContext('2d'); }catch(e){ snowCtx = null; }
+  }
+  if(!snowCtx) return;
+
+  /* 叠加过多会拖慢手机：先按上限裁剪存量，撒完再裁一次 */
+  var cap = QUALITY.tier === 1 ? 170 : 240;
+  if(flakes.length > cap) flakes.splice(0, flakes.length - cap);
+
+  snowBurst();
+
+  if(flakes.length > cap) flakes.splice(0, flakes.length - cap);
 }
 
 /* ============================================================
