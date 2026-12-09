@@ -1616,22 +1616,50 @@ function draw2D(time){
    ============================================================ */
 var actx = null, masterGain = null;
 var musicPlaying = false, musicTimer = null;
+var BPM = 132;
 
 var NOTE = {
   C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
   G4: 392.00, A4: 440.00, B4: 493.88,
-  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
+  G2: 98.00, C3: 130.81
 };
 
+/* 谱面：[音名, 时值(拍)]，4/4 拍，132BPM
+   一轮 = A + B + A + B + 收尾长音，尾音落在 C5 */
 var MELODY = [
+  /* A1：Jingle bells, jingle bells, jingle all the way */
   ['E4', 1], ['E4', 1], ['E4', 2],
   ['E4', 1], ['E4', 1], ['E4', 2],
-  ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5], ['E4', 4],
+  ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5],
+  ['E4', 4],
+  /* B1：Oh what fun it is to ride in a one-horse open sleigh */
   ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', 0.5],
-  ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 0.5], ['E4', 0.5],
+  ['F4', 1], ['E4', 1], ['E4', 0.5], ['E4', 0.5], ['E4', 1],
   ['E4', 1], ['D4', 1], ['D4', 1], ['E4', 1],
-  ['D4', 2], ['G4', 2]
+  ['D4', 2], ['G4', 2],
+  /* A2 */
+  ['E4', 1], ['E4', 1], ['E4', 2],
+  ['E4', 1], ['E4', 1], ['E4', 2],
+  ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5],
+  ['E4', 4],
+  /* B2 */
+  ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', 0.5],
+  ['F4', 1], ['E4', 1], ['E4', 0.5], ['E4', 0.5], ['E4', 1],
+  ['E4', 1], ['D4', 1], ['D4', 1], ['E4', 1],
+  ['D4', 2], ['G4', 2],
+  /* 收尾：回到主和弦长音（落在 C） */
+  ['C5', 4]
 ];
+
+/* 低音打点音高（每小节第 1、3 拍交替） */
+var BASS = ['G2', 'C3'];
+
+function melodyBeats(){
+  var s = 0;
+  for(var i = 0; i < MELODY.length; i++) s += MELODY[i][1];
+  return s;
+}
 
 function ensureAudio(){
   if(!actx){
@@ -1643,7 +1671,7 @@ function ensureAudio(){
       return null;
     }
     masterGain = actx.createGain();
-    masterGain.gain.value = 0.16;
+    masterGain.gain.value = 0.22;
     masterGain.connect(actx.destination);
   }
   if(actx.state === 'suspended'){
@@ -1652,27 +1680,60 @@ function ensureAudio(){
   return actx;
 }
 
+/* 单音：三角波主体 + 高八度短促正弦泛音，做出铃铛「叮当」质感 */
 function playNote(freq, start, dur, vol){
   if(!actx || !masterGain) return;
+  var end = start + dur * 0.92;
+  if(end <= start) end = start + 0.05;
+
   var o = actx.createOscillator();
   var g = actx.createGain();
   o.type = 'triangle';
   o.frequency.setValueAtTime(freq, start);
   g.gain.setValueAtTime(0.0001, start);
-  g.gain.exponentialRampToValueAtTime(vol, start + 0.016);
-  g.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.9);
+  g.gain.exponentialRampToValueAtTime(vol, start + 0.006);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol * 0.34, 0.0002), start + Math.min(0.10, dur * 0.5));
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
   o.connect(g);
   g.connect(masterGain);
   o.start(start);
-  o.stop(start + dur + 0.02);
+  o.stop(end + 0.03);
+
+  var hEnd = start + Math.min(0.20, Math.max(dur * 0.55, 0.06));
+  var o2 = actx.createOscillator();
+  var g2 = actx.createGain();
+  o2.type = 'sine';
+  o2.frequency.setValueAtTime(freq * 2, start);
+  g2.gain.setValueAtTime(0.0001, start);
+  g2.gain.exponentialRampToValueAtTime(Math.max(vol * 0.36, 0.0002), start + 0.004);
+  g2.gain.exponentialRampToValueAtTime(0.0001, hEnd);
+  o2.connect(g2);
+  g2.connect(masterGain);
+  o2.start(start);
+  o2.stop(hEnd + 0.03);
 }
 
-function scheduleRound(){
-  if(!musicPlaying || !actx) return;
-  var BPM = 132;
+/* 低音打点：G2/C3 正弦短音，只做节奏骨架，音量很低 */
+function playBass(freq, start, dur){
+  if(!actx || !masterGain) return;
+  var o = actx.createOscillator();
+  var g = actx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(freq, start);
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(0.055, start + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g);
+  g.connect(masterGain);
+  o.start(start);
+  o.stop(start + dur + 0.03);
+}
+
+/* 按谱面把一轮音符排进音频时间轴，返回本轮总时长（秒） */
+function scheduleFrom(t0){
   var beat = 60 / BPM;
-  var t0 = actx.currentTime + 0.09;
   var acc = 0;
+
   for(var i = 0; i < MELODY.length; i++){
     var n = MELODY[i];
     var f = NOTE[n[0]];
@@ -1680,7 +1741,24 @@ function scheduleRound(){
     if(f) playNote(f, t0 + acc, d, 0.22);
     acc += d;
   }
-  musicTimer = setTimeout(scheduleRound, acc * 1000 + 420);
+
+  var totalBeats = melodyBeats();
+  var barCount = Math.ceil(totalBeats / 4);
+  for(var b = 0; b < barCount; b++){
+    for(var q = 0; q < 2; q++){
+      var bt = (b * 4 + q * 2) * beat;
+      if(bt >= totalBeats) continue;
+      var bf = NOTE[BASS[(b + q) % 2]];
+      if(bf) playBass(bf, t0 + bt, beat * 0.42);
+    }
+  }
+  return acc;
+}
+
+function scheduleRound(){
+  if(!musicPlaying || !actx) return;
+  var acc = scheduleFrom(actx.currentTime + 0.09);
+  musicTimer = setTimeout(scheduleRound, acc * 1000 + 160);
 }
 
 function musicOn(){
@@ -1689,7 +1767,7 @@ function musicOn(){
   if(masterGain && actx){
     try{
       masterGain.gain.cancelScheduledValues(actx.currentTime);
-      masterGain.gain.setValueAtTime(0.16, actx.currentTime);
+      masterGain.gain.setValueAtTime(0.22, actx.currentTime);
     }catch(e){}
   }
   var mb = byId('musicBtn');
@@ -1722,6 +1800,94 @@ function toggleMusic(){
   if(musicPlaying) musicOff();
   else musicOn();
 }
+
+/* 只读探针：供自动化检测读取运行状态与离线复算，不参与播放逻辑 */
+window.__jingle = {
+  bpm: BPM,
+  notes: MELODY.length,
+  beats: melodyBeats(),
+  roundSeconds: melodyBeats() * 60 / BPM,
+  state: function(){
+    return {
+      playing: musicPlaying,
+      ctx: actx ? actx.state : null,
+      t: actx ? actx.currentTime : -1,
+      master: masterGain ? masterGain.gain.value : -1
+    };
+  },
+  renderOffline: function(){
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if(!OAC) return Promise.reject(new Error('no OfflineAudioContext'));
+    var beat = 60 / BPM;
+    var totalBeats = melodyBeats();
+    var lead = 0.02;
+    var tail = 0.5;
+    var seconds = totalBeats * beat + tail;
+    var off = new OAC(1, Math.ceil(44100 * seconds), 44100);
+    var og = off.createGain();
+    og.gain.value = 0.22;
+    og.connect(off.destination);
+
+    var prevCtx = actx, prevMaster = masterGain;
+    actx = off; masterGain = og;
+    var sched = 0;
+    try{ sched = scheduleFrom(lead); }catch(e){ actx = prevCtx; masterGain = prevMaster; return Promise.reject(e); }
+    actx = prevCtx; masterGain = prevMaster;
+
+    return off.startRendering().then(function(buf){
+      var d = buf.getChannelData(0);
+      var sr = buf.sampleRate;
+      var peak = 0, clip = 0, sum = 0, sumD = 0, sumsq = 0;
+      for(var i = 0; i < d.length; i++){
+        var v = d[i], a = v < 0 ? -v : v;
+        if(a > peak) peak = a;
+        if(a >= 0.999) clip++;
+        sumsq += v * v;
+        var dv = i > 0 ? v - d[i - 1] : 0;
+        sumD += dv * dv;
+      }
+      var bars = [];
+      var nb = Math.ceil(totalBeats / 4);
+      for(var b = 0; b < nb; b++){
+        var s = Math.floor((lead + b * 4 * beat) * sr);
+        var e = Math.min(d.length, Math.floor((lead + (b + 1) * 4 * beat) * sr));
+        var bp = 0, br = 0, cnt = 0;
+        for(var j = s; j < e; j++){
+          var av = d[j] < 0 ? -d[j] : d[j];
+          if(av > bp) bp = av;
+          br += av * av; cnt++;
+        }
+        bars.push({ bar: b + 1, peak: +bp.toFixed(4), rms: +Math.sqrt(cnt ? br / cnt : 0).toFixed(4) });
+      }
+      function gz(f, a, b){
+        var w = 2 * Math.PI * f / sr, c = 2 * Math.cos(w), q0 = 0, q1 = 0, q2 = 0;
+        for(var i = a; i < b; i++){ q0 = d[i] + c * q1 - q2; q2 = q1; q1 = q0; }
+        var pw = q1 * q1 + q2 * q2 - c * q1 * q2;
+        return Math.sqrt(Math.max(pw, 0)) / (b - a);
+      }
+      var ws = Math.floor((lead + 0.005) * sr), we = Math.floor((lead + 0.14) * sr);
+      var f0 = NOTE.E4;
+      var spectrum = {
+        windowSec: +((we - ws) / sr).toFixed(3),
+        f0_E4: +gz(f0, ws, we).toFixed(5),
+        f1_2x: +gz(f0 * 2, ws, we).toFixed(5),
+        f2_3x: +gz(f0 * 3, ws, we).toFixed(5),
+        floor200: +gz(200, ws, we).toFixed(5)
+      };
+      return {
+        sampleRate: sr,
+        renderedSeconds: +(d.length / sr).toFixed(3),
+        scheduledSeconds: +sched.toFixed(3),
+        peak: +peak.toFixed(4),
+        rms: +Math.sqrt(sumsq / d.length).toFixed(4),
+        clipSamples: clip,
+        hfRatio: +Math.sqrt(sumD / (sumsq || 1)).toFixed(4),
+        spectrum: spectrum,
+        bars: bars
+      };
+    });
+  }
+};
 
 /* ============================================================
    9. 撒雪彩蛋（金色描边辉光粒子）
