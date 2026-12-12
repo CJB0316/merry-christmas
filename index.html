@@ -564,6 +564,170 @@ body{
   #gl.cam,#fx2d.cam,#snow.cam,#giftCv.cam{animation:none}
   .lift{display:none}
 }
+
+/* ---------- 前置入口：输入姓名（黑金玻璃拟态 + 金色描边） ---------- */
+.gate{
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  z-index:60;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  background:
+    radial-gradient(ellipse 78% 58% at 50% 44%, rgba(255,150,20,.15) 0%, rgba(255,140,0,.05) 40%, rgba(0,0,0,0) 74%),
+    radial-gradient(ellipse 130% 104% at 50% 50%, rgba(12,9,4,.84) 0%, rgba(5,5,5,.95) 62%, #050505 100%);
+  -webkit-backdrop-filter:blur(10px) saturate(114%);
+  backdrop-filter:blur(10px) saturate(114%);
+  opacity:1;
+  visibility:visible;
+  transition:opacity .46s cubic-bezier(.22,.61,.36,1), visibility .46s linear;
+}
+.gate.out{opacity:0;visibility:hidden;pointer-events:none}
+.gate-inner{
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:
+    calc(var(--safe-t) + 24px)
+    calc(var(--safe-r) + 18px)
+    calc(var(--safe-b) + 24px)
+    calc(var(--safe-l) + 18px);
+  transition:padding-bottom .28s ease;
+}
+.gate.kb .gate-inner{padding-bottom:calc(var(--safe-b) + 40vh)}
+.gate-card{
+  position:relative;
+  width:min(92vw,432px);
+  text-align:center;
+  border-radius:22px;
+  padding:clamp(22px,4.6vw,34px) clamp(18px,4.4vw,32px) clamp(18px,4vw,28px);
+  border:1px solid rgba(255,215,0,.32);
+  background:linear-gradient(158deg,
+    rgba(255,242,204,.11) 0%,
+    rgba(255,215,0,.05) 36%,
+    rgba(22,15,4,.50) 70%,
+    rgba(8,7,4,.62) 100%);
+  box-shadow:
+    0 1px 0 rgba(255,242,204,.26) inset,
+    0 0 0 1px rgba(255,215,0,.07) inset,
+    0 20px 64px rgba(0,0,0,.66),
+    0 0 48px rgba(255,140,0,.16);
+  -webkit-backdrop-filter:blur(16px) saturate(120%);
+  backdrop-filter:blur(16px) saturate(120%);
+  animation:gateIn .62s cubic-bezier(.22,.61,.36,1) both;
+}
+.gate-card::before{
+  content:'';position:absolute;left:8%;right:8%;top:0;height:1px;
+  background:linear-gradient(90deg,rgba(255,215,0,0),rgba(255,215,0,.82),rgba(255,215,0,0));
+  pointer-events:none;
+}
+.gate-card::after{
+  content:'';position:absolute;left:0;top:0;right:0;height:52%;
+  border-radius:22px 22px 0 0;
+  background:linear-gradient(180deg,rgba(255,242,204,.09),rgba(255,242,204,0));
+  pointer-events:none;
+}
+@keyframes gateIn{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+.gate-kicker{
+  position:relative;
+  font-size:clamp(8px,2vw,10px);
+  letter-spacing:.46em;text-indent:.46em;
+  color:rgba(255,215,0,.62);
+  text-shadow:0 0 14px rgba(255,215,0,.34);
+}
+.gate-title{
+  position:relative;
+  margin-top:clamp(10px,2vh,16px);
+  font-family:"Songti SC","STSong","Microsoft YaHei",serif;
+  font-size:clamp(17px,4.6vw,22px);
+  font-weight:600;
+  line-height:1.5;
+  letter-spacing:.02em;
+  color:var(--warm);
+  text-shadow:0 0 18px rgba(255,215,0,.34),0 0 44px rgba(255,140,0,.16);
+}
+.gate-form{position:relative;margin-top:clamp(16px,3vh,24px)}
+.gate-input{
+  display:block;width:100%;
+  height:clamp(46px,7.2vh,56px);
+  padding:0 clamp(12px,3.4vw,18px);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  font-size:clamp(16px,4.2vw,19px);      /* ≥16px：iOS 聚焦时不缩放页面 */
+  font-weight:500;
+  letter-spacing:.08em;
+  text-align:center;
+  color:var(--warm);
+  caret-color:var(--gold);                /* 金色光标 */
+  background:rgba(0,0,0,.34);
+  border:1px solid rgba(255,215,0,.26);
+  border-radius:14px;
+  outline:none;
+  -webkit-appearance:none;appearance:none;
+  box-shadow:0 0 0 1px rgba(255,215,0,.04) inset,0 8px 24px rgba(0,0,0,.42) inset;
+  transition:border-color .26s ease,box-shadow .26s ease,background .26s ease;
+  -webkit-user-select:text;user-select:text;
+}
+.gate-input::placeholder{color:rgba(255,242,204,.34);letter-spacing:.06em}
+.gate-input:focus{
+  border-color:rgba(255,215,0,.72);
+  background:rgba(0,0,0,.44);
+  box-shadow:0 0 0 1px rgba(255,215,0,.16) inset,0 0 22px rgba(255,180,0,.22),0 0 0 3px rgba(255,215,0,.08);
+}
+.gate-btn{
+  display:block;width:100%;
+  margin-top:clamp(12px,2.2vh,18px);
+  height:clamp(46px,7.2vh,54px);
+  min-height:44px;                        /* 触控热区 */
+  font-family:inherit;
+  font-size:clamp(15px,3.8vw,17px);
+  font-weight:700;
+  letter-spacing:.16em;text-indent:.16em;
+  color:#2A1A00;
+  cursor:pointer;border:0;border-radius:14px;
+  background:linear-gradient(180deg,#FFE680 0%,#FFD700 46%,#F0AA12 100%);
+  box-shadow:
+    0 10px 26px rgba(255,140,0,.28),
+    0 0 0 1px rgba(255,242,204,.34) inset,
+    0 2px 0 rgba(255,255,255,.32) inset;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,box-shadow .24s ease,filter .24s ease;
+}
+.gate-btn:hover{
+  filter:brightness(1.05);
+  box-shadow:0 12px 30px rgba(255,160,0,.36),0 0 0 1px rgba(255,242,204,.42) inset,0 2px 0 rgba(255,255,255,.36) inset;
+}
+.gate-btn:active{transform:scale(.985);filter:brightness(.97)}
+.gate-btn:focus-visible{outline:2px solid rgba(255,215,0,.82);outline-offset:3px}
+.gate-note{
+  position:relative;
+  margin-top:clamp(10px,1.8vh,14px);
+  font-size:clamp(10px,2.6vw,12px);
+  letter-spacing:.04em;
+  color:rgba(255,242,204,.42);
+}
+@media (max-height:520px){
+  .gate-card{padding:16px 16px 14px;border-radius:18px}
+  .gate-title{font-size:15px;margin-top:8px}
+  .gate-form{margin-top:10px}
+  .gate-note{margin-top:8px}
+}
+/* 宽屏：卡片与输入框略放大，保持黑金质感的存在感（须置于基础样式之后） */
+@media (min-width:1024px) and (min-height:560px){
+  .gate-card{width:min(46vw,480px);padding:40px 40px 32px;border-radius:24px}
+  .gate-title{font-size:clamp(22px,1.35vw,27px)}
+  .gate-input{height:60px;font-size:19px}
+  .gate-btn{min-height:52px}
+}
+@media (prefers-reduced-motion: reduce){
+  .gate,.gate-inner{transition:none}
+  .gate-card{animation:none}
+}
 </style>
 </head>
 <body>
@@ -617,6 +781,24 @@ body{
   <button class="btn off" id="musicBtn" type="button" aria-pressed="false">音乐 关</button>
   <button class="btn" id="snowBtn" type="button">撒雪</button>
 </div>
+
+<!-- 前置入口：输入姓名 → 进入 -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-inner">
+    <div class="gate-card">
+      <p class="gate-kicker">MERRY CHRISTMAS</p>
+      <h2 class="gate-title" id="gateTitle">写下她的名字，拆开这份礼物</h2>
+      <form class="gate-form" id="gateForm" autocomplete="off" novalidate>
+        <input class="gate-input" id="gateInput" type="text" name="recipient"
+               maxlength="12" placeholder="输入她的名字" aria-label="输入她的名字"
+               enterkeyhint="go" autocomplete="off" autocapitalize="off"
+               autocorrect="off" spellcheck="false">
+        <button class="gate-btn" id="gateBtn" type="submit">进入</button>
+      </form>
+      <p class="gate-note" id="gateNote">留空默认为 吴芷燕 · 名字会自动记住</p>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
 'use strict';
@@ -643,6 +825,15 @@ var UA = navigator.userAgent || '';
 var IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
 var UA_MOBILE = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(UA);
 var IS_MOBILE = UA_MOBILE || Math.min(window.innerWidth, window.innerHeight) < 700;
+
+/* ---------- 收件人姓名（前置入口写入，粒子点阵 / 文案 / 标题共用） ---------- */
+var DEFAULT_NAME = '吴芷燕';
+var NAME_MAX = 12;
+var sName = DEFAULT_NAME;
+
+/* 前置入口（gate）状态 */
+var GATE = { open:false, closing:false, started:false };
+var GATE_KEY = 'mc_recipient_v1';
 
 /* 视口变化后重新判定（旋转 / 分屏 / 缩放） */
 function isMobileNow(){
@@ -1149,13 +1340,54 @@ function buildTextSets(){
     if(sn) TEXT_SETS['num' + i] = mapPts(sn, numW, aspect, numY);
   }
 
-  /* 姓名 */
-  var sName = sampleText('吴芷燕', fs, FONT_CN, step);
-  if(sName) TEXT_SETS['name'] = mapPts(sName, LAY.textW, aspect, 0.02);
+  /* 姓名：按字符数自适应宽度（1~12 字 / 英文长名均不越界） */
+  buildNameSet(fs, step);
 
   /* 祝福主文案 */
   var sWish = sampleText('圣诞快乐', fs, FONT_CN, step);
   if(sWish) TEXT_SETS['wish'] = mapPts(sWish, LAY.textW, aspect, 0.02);
+}
+
+/* 姓名视觉宽度：中文/全角按 1 计，空格与拉丁字符按字宽比例折算 */
+function nameUnits(str){
+  var u = 0;
+  for(var i = 0; i < str.length; i++){
+    var code = str.charCodeAt(i);
+    if(code >= 0xD800 && code <= 0xDBFF){ u += 1; i++; continue; }  /* 代理对按 1 字 */
+    if(code > 0x2E7F) u += 1;                        /* 中文 / 全角 */
+    else if(code === 0x20) u += 0.42;                /* 空格 */
+    else if(code >= 0x41 && code <= 0x5A) u += 0.68; /* 大写拉丁 */
+    else u += 0.56;                                  /* 小写 / 数字 / 符号 */
+  }
+  return u;
+}
+
+/* 姓名点阵：目标宽度按字符数在 55%~80% 视口宽之间取值，再受高度上限二次收窄 */
+function buildNameSet(fs, step){
+  var txt = sName || DEFAULT_NAME;
+  var sNamePx = sampleText(txt, fs, FONT_CN, step);
+  if(!sNamePx) return;
+
+  var w = LAY.w, h = LAY.h;
+  var units = nameUnits(txt);
+
+  var frac = 0.55 + Math.max(0, units - 3) * 0.052;
+  if(frac > 0.80) frac = 0.80;
+  if(frac < 0.55) frac = 0.55;
+  var wantW = w * frac;
+
+  /* 左右安全边：至少 18px 或 6% 视口宽 */
+  var sidePad = Math.max(18, Math.min(64, w * 0.06));
+  var maxW = w - sidePad * 2;
+  if(wantW > maxW) wantW = maxW;
+
+  /* 高度上限：短名（1~4 字）允许到 56% 视口高，长名收到 34%，避免与标题/按钮相撞 */
+  var ratio = sNamePx.h / sNamePx.w;
+  var maxH = h * (units <= 4 ? 0.56 : 0.34);
+  if(wantW * ratio > maxH) wantW = maxH / ratio;
+
+  var ndcW = wantW / (w / 2);
+  TEXT_SETS['name'] = mapPts(sNamePx, ndcW, LAY.aspect, 0.02);
 }
 
 function applyTextSet(key){
@@ -2218,7 +2450,7 @@ var WISHES = [
   '愿冬夜有暖灯，长路有归人',
   '愿星光不负赶路人，岁月不负有心人',
   '愿你有酒有肉有朋友，无病无灾无烦忧',
-  '吴芷燕，圣诞快乐，新年顺遂'
+  DEFAULT_NAME + '，圣诞快乐，新年顺遂'
 ];
 var wishIdx = -1;
 
@@ -2243,7 +2475,7 @@ function updateMsg(){
   if(!msg || !l1 || !l2) return;
 
   if(want === 'name'){
-    l1.textContent = '吴芷燕';
+    l1.textContent = sName;
     l2.textContent = '圣诞快乐 · 愿你被温柔以待';
     msg.classList.add('on');
   }else if(want === 'wish'){
@@ -2620,6 +2852,7 @@ function bindButtons(){
   }
 
   function firstTouch(e){
+    if(GATE.open) return;                 /* 入口未关闭前不启动音乐 */
     var tgt = e.target;
     if(tgt && tgt.closest && tgt.closest('.btn')) return;
     if(hint) hint.classList.remove('on');
@@ -2632,6 +2865,161 @@ function bindButtons(){
   }else{
     document.addEventListener('touchstart', firstTouch, { passive: true });
     document.addEventListener('mousedown', firstTouch);
+  }
+}
+
+/* ============================================================
+   12. 前置入口（gate）：输入姓名 → 进入
+   ============================================================ */
+function sanitizeName(raw){
+  var v = String(raw == null ? '' : raw);
+  v = v.replace(/[\u0000-\u001F\u007F]/g, '');            /* 控制字符 */
+  v = v.replace(/\s+/g, ' ').replace(/^ +| +$/g, '');     /* 空白归一 + trim */
+  var chars = [];
+  for(var i = 0; i < v.length; i++){
+    var code = v.charCodeAt(i);
+    if(code >= 0xD800 && code <= 0xDBFF && i + 1 < v.length){
+      chars.push(v.substr(i, 2));                         /* 代理对按 1 字 */
+      i++;
+      continue;
+    }
+    chars.push(v.charAt(i));
+  }
+  if(chars.length > NAME_MAX) v = chars.slice(0, NAME_MAX).join('');
+  return v;
+}
+
+/* 姓名落地：粒子点阵 / 标题 / 副标题 / 祝福语全部替换 */
+function applyName(name){
+  sName = name || DEFAULT_NAME;
+
+  try{ document.title = 'Merry Christmas · ' + sName; }catch(e){}
+  var sub = document.querySelector('.hud .sub');
+  if(sub) sub.textContent = '致 ' + sName;
+  var l1 = byId('msgL1');
+  if(l1) l1.textContent = sName;
+  var note = byId('gateNote');
+  if(note) note.textContent = '留空默认为 ' + DEFAULT_NAME + ' · 名字会自动记住';
+
+  /* 祝福语中所有「吴芷燕」字样替换为当前名字 */
+  var last = WISHES.length - 1;
+  WISHES[last] = sName + '，圣诞快乐，新年顺遂';
+  if(wishIdx === last){
+    var w1 = byId('wishL1');
+    if(w1) w1.textContent = WISHES[last];
+  }
+
+  buildTextSets();
+  if(curTextKey && TEXT_SETS[curTextKey]) applyTextSet(curTextKey);
+}
+
+/* 入口关闭之后才开始：礼盒计时 + 背景代码雨 + 主循环 */
+function onGateClosed(){
+  if(GATE.started) return;
+  GATE.started = true;
+  initCodeRain();
+  initGift();
+  var hint = byId('hint');
+  if(hint && !REDUCED && GIFT.state === 'done') hint.classList.add('on');
+  rafId = requestAnimationFrame(loop);
+}
+
+function initGate(){
+  var gate  = byId('gate');
+  var input = byId('gateInput');
+  var form  = byId('gateForm');
+
+  /* ?name=xxx 预填；?nogate=1 跳过入口（仅供预览/截图） */
+  var qName = '', noGate = false;
+  try{
+    var qs = location.search || '';
+    var mName = /[?&]name=([^&]*)/.exec(qs);
+    if(mName){
+      try{ qName = sanitizeName(decodeURIComponent(mName[1])); }
+      catch(e){ qName = sanitizeName(mName[1]); }
+    }
+    noGate = /[?&]nogate=1/.test(qs);
+  }catch(e){}
+
+  var saved = '';
+  try{ saved = sanitizeName(localStorage.getItem(GATE_KEY) || ''); }catch(e){ saved = ''; }
+
+  var preset = qName || saved;
+
+  if(!gate || !input || noGate){
+    if(gate){
+      gate.style.display = 'none';
+      gate.setAttribute('aria-hidden', 'true');
+    }
+    GATE.open = false;
+    applyName(preset || DEFAULT_NAME);
+    onGateClosed();
+    return;
+  }
+
+  GATE.open = true;
+  if(preset) input.value = preset;
+
+  function submit(e){
+    if(e && e.preventDefault) e.preventDefault();
+    if(!GATE.open || GATE.closing) return;
+
+    var v = sanitizeName(input.value);
+    if(!v) v = DEFAULT_NAME;                 /* 空输入用默认名字 */
+
+    GATE.closing = true;
+    try{ input.blur(); }catch(err){}
+
+    applyName(v);
+    try{ localStorage.setItem(GATE_KEY, v); }catch(err){}
+
+    gate.classList.remove('kb');
+    gate.classList.add('out');
+    GATE.open = false;
+
+    setTimeout(function(){
+      gate.style.display = 'none';
+      gate.setAttribute('aria-hidden', 'true');
+      GATE.closing = false;
+      onGateClosed();
+    }, 470);
+  }
+
+  if(form){
+    form.addEventListener('submit', submit);   /* 按钮点击 + 回车统一走 submit */
+  }else{
+    var btn = byId('gateBtn');
+    if(btn) btn.addEventListener('click', submit);
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.keyCode === 13) submit(e);
+    });
+  }
+
+  /* 手机键盘：留出滚动余量并把输入区滚到可视区中部，确保「进入」不被遮挡 */
+  input.addEventListener('focus', function(){
+    if(IS_MOBILE) gate.classList.add('kb');
+    setTimeout(function(){
+      if(document.activeElement !== input) return;
+      try{
+        input.scrollIntoView({ block:'center', behavior: REDUCED ? 'auto' : 'smooth' });
+      }catch(err){ input.scrollIntoView(); }
+    }, 140);
+    setTimeout(function(){
+      if(document.activeElement !== input) return;
+      try{ input.scrollIntoView({ block:'center', behavior:'auto' }); }catch(err){}
+    }, 430);
+  });
+  input.addEventListener('blur', function(){
+    gate.classList.remove('kb');
+  });
+
+  /* 桌面端：进入后直接把焦点交给输入框，回车即可进入 */
+  if(!REDUCED && !IS_MOBILE){
+    setTimeout(function(){
+      if(GATE.open){
+        try{ input.focus({ preventScroll:true }); }catch(err){}
+      }
+    }, 420);
   }
 }
 
@@ -2660,17 +3048,20 @@ function boot(){
 
   resizeAll();
   bindButtons();
-  initGift();
-  initCodeRain();
 
-  var hint = byId('hint');
-  if(hint && !REDUCED && GIFT.state === 'done') hint.classList.add('on');
+  /* 入口显示期间：只静态绘制一帧底图，不启动任何动画或计时 */
+  if(!REDUCED){
+    try{
+      updateParticles(0);
+      if(GL_OK){ drawGL(0); }else{ draw2D(0); }
+    }catch(errStatic){}
+  }
 
   if(REDUCED){
     var msg = byId('msg');
     var l1 = byId('msgL1');
     var l2 = byId('msgL2');
-    if(l1) l1.textContent = '吴芷燕';
+    if(l1) l1.textContent = sName;
     if(l2) l2.textContent = '圣诞快乐 · 愿你被温柔以待';
     if(msg) msg.classList.add('on');
   }
@@ -2688,7 +3079,7 @@ function boot(){
     if(e && e.persisted) resizeAll(false);
   });
 
-  rafId = requestAnimationFrame(loop);
+  initGate();                     /* 关闭入口后由 onGateClosed() 启动礼盒与主循环 */
 }
 
 if(document.readyState === 'loading'){
