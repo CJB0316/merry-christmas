@@ -711,43 +711,19 @@ body{
   letter-spacing:.04em;
   color:rgba(255,242,204,.42);
 }
-/* ---------- 报错态：醒目红色（诊断后增强） ---------- */
-.gate-err{
-  position:relative;
-  min-height:1.35em;
-  margin-top:clamp(9px,1.6vh,13px);
-  font-size:clamp(12px,3.4vw,15px);
-  font-weight:600;
-  line-height:1.5;
-  letter-spacing:.02em;
-  color:#FF4D4D;
-  text-shadow:0 0 10px rgba(255,40,32,.62),0 0 26px rgba(255,30,20,.34);
+/* ---------- 无障碍播报容器：肉眼完全不可见、不占布局，仅给读屏软件播报 ---------- */
+/* 报错不再显示任何文字，只保留纯视觉红色反馈；文案仅进入无障碍树 */
+.gate-sr{
+  position:absolute !important;
+  width:1px;height:1px;
+  margin:-1px;padding:0;border:0;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  clip-path:inset(50%);
+  white-space:nowrap;
   opacity:0;
-  transform:translateY(-2px);
-  transition:opacity .22s ease, transform .22s ease;
   pointer-events:none;
-}
-/* 红色感叹号图标（纯 CSS 绘制，无外部资源） */
-.gate-err::before{
-  content:'!';
-  display:inline-flex;align-items:center;justify-content:center;
-  width:1.34em;height:1.34em;margin-right:.5em;
-  font-size:.9em;font-weight:800;line-height:1;
-  color:#340400;
-  border-radius:50%;
-  background:radial-gradient(circle at 34% 26%,#FF8071 0%,#F41C1C 62%,#B80A0A 100%);
-  box-shadow:0 0 12px rgba(255,40,30,.74),0 0 0 1px rgba(255,140,120,.44) inset;
-  vertical-align:-.2em;
-}
-.gate-err.on{opacity:1;transform:none}
-/* 错误次数（如 1/3；只显示次数，不泄露答案） */
-.gate-err-cnt{
-  margin-left:.55em;
-  font-size:.82em;
-  font-weight:700;
-  letter-spacing:.06em;
-  color:#FF7070;
-  text-shadow:0 0 8px rgba(255,40,30,.58);
+  -webkit-user-select:none;user-select:none;
 }
 /* 报错态：输入框 2px 实红描边 + 外发光 + 淡红底（含 :focus，避免被金色焦点样式覆盖） */
 .gate-input.err,
@@ -820,8 +796,7 @@ body{
 @media (prefers-reduced-motion: reduce){
   .gate,.gate-inner{transition:none}
   .gate-card{animation:none}
-  .gate-card.shake{animation:none}          /* 减少动态：只显示文字，不抖动 */
-  .gate-err{transition:none;transform:none}
+  .gate-card.shake{animation:none}          /* 减少动态：不抖动、不脉冲，只留静态红色描边/红边/红条 */
 }
 </style>
 </head>
@@ -887,12 +862,11 @@ body{
       <form class="gate-form" id="gateForm" autocomplete="off" novalidate onsubmit="return false">
         <input class="gate-input" id="gateInput" type="text" name="recipient"
                maxlength="24" placeholder="请输入姓名" aria-label="请输入姓名"
-               aria-describedby="gateErr"
                enterkeyhint="go" autocomplete="off" autocapitalize="off"
                autocorrect="off" spellcheck="false">
         <button class="gate-btn" id="gateBtn" type="submit">拆开礼物</button>
       </form>
-      <p class="gate-err" id="gateErr" role="alert" aria-live="assertive"></p>
+      <p class="gate-sr" id="gateSr" role="alert" aria-live="assertive" aria-atomic="true"></p>
       <p class="gate-note" id="gateNote">只属于一个人的礼物</p>
     </div>
   </div>
@@ -3039,7 +3013,7 @@ function initGate(){
   var input = byId('gateInput');
   var form  = byId('gateForm');
   var card  = byId('gateCard');
-  var errEl = byId('gateErr');
+  var errEl = byId('gateSr');
   var btn   = byId('gateBtn');
 
   /* ?name=xxx 预填；?nogate=1 跳过入口（仅供预览/截图，且仅当姓名合法或未指定时才生效） */
@@ -3087,6 +3061,17 @@ function initGate(){
   var errCount = 0;
   var shakeTimer = 0;
   var pingTimer = 0;
+  var srTimer = 0;
+
+  /* 仅写入无障碍播报容器（sr-only，肉眼不可见）：先清空再写入，保证同文案重复也能再次播报 */
+  function announce(text){
+    if(!errEl) return;
+    clearTimeout(srTimer);
+    try{ errEl.textContent = ''; }catch(e){}
+    srTimer = setTimeout(function(){
+      try{ errEl.textContent = text; }catch(e){}
+    }, 40);
+  }
 
   /* 入场动画结束后加 .in：避免报错抖动移除后 gateIn 重新播放，把整卡（含红色提示）再淡入一遍 */
   if(card){
@@ -3099,8 +3084,8 @@ function initGate(){
 
   function clearErr(){
     if(errEl){
-      errEl.textContent = '';
-      errEl.classList.remove('on');
+      clearTimeout(srTimer);
+      errEl.textContent = '';              /* 清空无障碍播报文案（视觉无影响） */
     }
     input.classList.remove('err');
     input.removeAttribute('aria-invalid');
@@ -3109,19 +3094,12 @@ function initGate(){
   }
 
   function showErr(msg){
-    errCount++;
+    /* 错误次数只参与“是否追加提示”的判断并封顶，不再显示、不会溢出成 10/3 */
+    errCount = errCount < 3 ? errCount + 1 : 3;
     var text = msg;
     if(errCount >= 3) text += ' 提示：这份礼物是送给' + GATE_NAME + '的';
 
-    if(errEl){
-      errEl.textContent = text;            /* aria-live=assertive 自动播报 */
-      var cnt = document.createElement('span');
-      cnt.className = 'gate-err-cnt';
-      cnt.setAttribute('aria-hidden', 'true');   /* 次数只做视觉提示，不重复播报 */
-      cnt.textContent = errCount + '/3';
-      errEl.appendChild(cnt);
-      errEl.classList.add('on');
-    }
+    announce(text);                        /* 只进读屏软件，页面无任何可见文字 */
     input.classList.add('err');
     input.setAttribute('aria-invalid', 'true');
     if(card){ card.classList.add('err'); }       /* 卡片红描边 + 顶部红条，持续到重新输入 */
@@ -3148,14 +3126,6 @@ function initGate(){
     try{ input.focus({ preventScroll:true }); }catch(err){ try{ input.focus(); }catch(err2){} }
     try{ input.select(); }catch(err){}
 
-    /* 小高度/键盘弹起时，确保红色提示落在可视区内（入口容器本身可滚动） */
-    try{
-      if(errEl){
-        var r = errEl.getBoundingClientRect();
-        var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 0;
-        if(vh && (r.bottom > vh - 12 || r.top < 8)){ errEl.scrollIntoView({ block:'nearest', inline:'nearest' }); }
-      }
-    }catch(err){}
   }
 
   /* 重新输入时立即清除报错（入口保持打开） */
