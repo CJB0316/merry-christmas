@@ -827,7 +827,7 @@ body{
     <div class="gate-card" id="gateCard">
       <p class="gate-kicker">MERRY CHRISTMAS</p>
       <h2 class="gate-title" id="gateTitle">输入姓名，拆开礼物</h2>
-      <form class="gate-form" id="gateForm" autocomplete="off" novalidate>
+      <form class="gate-form" id="gateForm" autocomplete="off" novalidate onsubmit="return false">
         <input class="gate-input" id="gateInput" type="text" name="recipient"
                maxlength="24" placeholder="请输入姓名" aria-label="请输入姓名"
                aria-describedby="gateErr"
