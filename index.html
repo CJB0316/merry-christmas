@@ -715,13 +715,15 @@ body{
 /* 报错不再显示任何文字，只保留纯视觉红色反馈；文案仅进入无障碍树 */
 .gate-sr{
   position:absolute !important;
-  width:1px;height:1px;
-  margin:-1px;padding:0;border:0;
+  left:0;top:0;
+  width:1px;height:0;
+  min-height:0;max-height:0;
+  margin:0;padding:0;border:0;
   overflow:hidden;
-  clip:rect(0,0,0,0);
-  clip-path:inset(50%);
-  white-space:nowrap;
   opacity:0;
+  font-size:0;line-height:0;
+  color:transparent;
+  white-space:nowrap;
   pointer-events:none;
   -webkit-user-select:none;user-select:none;
 }
@@ -3059,17 +3061,20 @@ function initGate(){
   if(preset) input.value = preset;
 
   var errCount = 0;
+  var errOn = false;          /* 报错态标记：控制红色视觉的清除，不依赖任何 DOM 文本 */
   var shakeTimer = 0;
   var pingTimer = 0;
   var srTimer = 0;
 
-  /* 仅写入无障碍播报容器（sr-only，肉眼不可见）：先清空再写入，保证同文案重复也能再次播报 */
+  /* 播报只走 aria-label：容器内不写任何文本节点，页面 innerText / 复制文本都不含报错文案，
+     仅无障碍树（AX）暴露 role=alert + aria-live=assertive 的可访问名称供读屏软件播报。
+     先移除再设置，保证同一文案重复触发也能再次播报。 */
   function announce(text){
     if(!errEl) return;
     clearTimeout(srTimer);
-    try{ errEl.textContent = ''; }catch(e){}
+    try{ errEl.removeAttribute('aria-label'); errEl.textContent = ''; }catch(e){}
     srTimer = setTimeout(function(){
-      try{ errEl.textContent = text; }catch(e){}
+      try{ errEl.setAttribute('aria-label', text); }catch(e){}
     }, 40);
   }
 
@@ -3083,9 +3088,11 @@ function initGate(){
   }
 
   function clearErr(){
+    errOn = false;
     if(errEl){
       clearTimeout(srTimer);
-      errEl.textContent = '';              /* 清空无障碍播报文案（视觉无影响） */
+      errEl.removeAttribute('aria-label');   /* 清空无障碍播报名称（视觉无影响） */
+      errEl.textContent = '';
     }
     input.classList.remove('err');
     input.removeAttribute('aria-invalid');
@@ -3100,6 +3107,7 @@ function initGate(){
     if(errCount >= 3) text += ' 提示：这份礼物是送给' + GATE_NAME + '的';
 
     announce(text);                        /* 只进读屏软件，页面无任何可见文字 */
+    errOn = true;
     input.classList.add('err');
     input.setAttribute('aria-invalid', 'true');
     if(card){ card.classList.add('err'); }       /* 卡片红描边 + 顶部红条，持续到重新输入 */
@@ -3128,9 +3136,9 @@ function initGate(){
 
   }
 
-  /* 重新输入时立即清除报错（入口保持打开） */
+  /* 重新输入时立即清除报错（入口保持打开）；用 errOn 标记判断，不依赖 DOM 文本 */
   input.addEventListener('input', function(){
-    if(errEl && errEl.textContent) clearErr();
+    if(errOn) clearErr();
   });
 
   function submit(e){
