@@ -711,33 +711,84 @@ body{
   letter-spacing:.04em;
   color:rgba(255,242,204,.42);
 }
-/* 报错提示（aria-live=assertive 播报） */
+/* ---------- 报错态：醒目红色（诊断后增强） ---------- */
 .gate-err{
   position:relative;
-  min-height:1.2em;
+  min-height:1.35em;
   margin-top:clamp(9px,1.6vh,13px);
-  font-size:clamp(11px,3vw,13px);
+  font-size:clamp(12px,3.4vw,15px);
+  font-weight:600;
   line-height:1.5;
   letter-spacing:.02em;
-  color:#FF6B5E;
-  text-shadow:0 0 14px rgba(255,60,40,.35);
+  color:#FF4D4D;
+  text-shadow:0 0 10px rgba(255,40,32,.62),0 0 26px rgba(255,30,20,.34);
   opacity:0;
   transform:translateY(-2px);
   transition:opacity .22s ease, transform .22s ease;
   pointer-events:none;
 }
+/* 红色感叹号图标（纯 CSS 绘制，无外部资源） */
+.gate-err::before{
+  content:'!';
+  display:inline-flex;align-items:center;justify-content:center;
+  width:1.34em;height:1.34em;margin-right:.5em;
+  font-size:.9em;font-weight:800;line-height:1;
+  color:#340400;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 26%,#FF8071 0%,#F41C1C 62%,#B80A0A 100%);
+  box-shadow:0 0 12px rgba(255,40,30,.74),0 0 0 1px rgba(255,140,120,.44) inset;
+  vertical-align:-.2em;
+}
 .gate-err.on{opacity:1;transform:none}
-/* 报错态：输入框红色描边（含 :focus，确保聚焦态不被金色焦点样式覆盖） */
+/* 错误次数（如 1/3；只显示次数，不泄露答案） */
+.gate-err-cnt{
+  margin-left:.55em;
+  font-size:.82em;
+  font-weight:700;
+  letter-spacing:.06em;
+  color:#FF7070;
+  text-shadow:0 0 8px rgba(255,40,30,.58);
+}
+/* 报错态：输入框 2px 实红描边 + 外发光 + 淡红底（含 :focus，避免被金色焦点样式覆盖） */
 .gate-input.err,
 .gate-input.err:focus,
 .gate-input.err:focus-visible{
-  border-color:rgba(255,72,54,.92);
-  background:rgba(48,6,2,.46);
-  box-shadow:0 0 0 1px rgba(255,72,54,.26) inset,0 0 22px rgba(255,60,40,.30),0 0 0 3px rgba(255,60,40,.12);
+  border:2px solid #FF3B30;
+  background:rgba(74,8,4,.52);
+  box-shadow:0 0 0 1px rgba(255,59,48,.30) inset,0 0 26px rgba(255,48,32,.46),0 0 0 4px rgba(255,48,32,.16);
   transition:none;
 }
-/* 报错态：卡片轻微抖动 */
-.gate-card.shake{animation:gateShake .42s cubic-bezier(.36,.07,.19,.97) both}
+/* 报错态：卡片红色描边 + 外发光 */
+.gate-card.err{
+  border-color:rgba(255,59,48,.86);
+  box-shadow:
+    0 1px 0 rgba(255,242,204,.20) inset,
+    0 0 0 1px rgba(255,59,48,.34) inset,
+    0 20px 64px rgba(0,0,0,.66),
+    0 0 46px rgba(255,48,32,.44);
+}
+/* 报错态：卡片顶部红色渐变条（3px 圆角，持续到重新输入） */
+.gate-bar{
+  position:absolute;left:8%;right:8%;top:0;height:3px;
+  border-radius:999px;
+  background:linear-gradient(90deg,rgba(255,59,48,0) 0%,#FF3B30 22%,#FF8A5C 50%,#FF3B30 78%,rgba(255,59,48,0) 100%);
+  box-shadow:0 0 14px rgba(255,48,32,.74);
+  opacity:0;
+  transition:opacity .2s ease;
+  pointer-events:none;
+  z-index:3;
+}
+.gate-card.err .gate-bar{opacity:1}
+/* 报错瞬间：按钮短暂转红并回弹 */
+.gate-btn.err-ping{
+  background:linear-gradient(180deg,#FF8172 0%,#F01E1E 52%,#C00A0A 100%);
+  color:#FFF2EE;
+  box-shadow:0 10px 28px rgba(255,40,30,.48),0 0 0 1px rgba(255,182,164,.48) inset,0 2px 0 rgba(255,255,255,.18) inset;
+}
+/* 入场动画只播一次：结束后加 .in，避免报错抖动后整卡重新淡入（原缺陷：红字被整体压暗约 .62s） */
+.gate-card.in{animation:none}
+/* 报错态：抖动 + 整卡红色脉冲（约 300ms） */
+.gate-card.shake{animation:gateShake .42s cubic-bezier(.36,.07,.19,.97) both,gateErrPulse .30s ease-out both}
 @keyframes gateShake{
   0%{transform:translateX(0)}
   12%{transform:translateX(-6px)}
@@ -747,6 +798,11 @@ body{
   68%{transform:translateX(-2px)}
   84%{transform:translateX(1px)}
   100%{transform:translateX(0)}
+}
+@keyframes gateErrPulse{
+  0%{box-shadow:0 1px 0 rgba(255,242,204,.20) inset,0 0 0 1px rgba(255,59,48,.34) inset,0 20px 64px rgba(0,0,0,.66),0 0 0 rgba(255,48,32,0),0 0 46px rgba(255,48,32,.44)}
+  35%{box-shadow:0 1px 0 rgba(255,242,204,.20) inset,0 0 0 1px rgba(255,59,48,.48) inset,0 20px 64px rgba(0,0,0,.66),0 0 44px rgba(255,48,32,.88),0 0 76px rgba(255,48,32,.44)}
+  100%{box-shadow:0 1px 0 rgba(255,242,204,.20) inset,0 0 0 1px rgba(255,59,48,.34) inset,0 20px 64px rgba(0,0,0,.66),0 0 0 rgba(255,48,32,0),0 0 46px rgba(255,48,32,.44)}
 }
 @media (max-height:520px){
   .gate-card{padding:16px 16px 14px;border-radius:18px}
@@ -825,6 +881,7 @@ body{
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-inner">
     <div class="gate-card" id="gateCard">
+      <i class="gate-bar" id="gateBar" aria-hidden="true"></i>
       <p class="gate-kicker">MERRY CHRISTMAS</p>
       <h2 class="gate-title" id="gateTitle">输入姓名，拆开礼物</h2>
       <form class="gate-form" id="gateForm" autocomplete="off" novalidate onsubmit="return false">
@@ -2983,6 +3040,7 @@ function initGate(){
   var form  = byId('gateForm');
   var card  = byId('gateCard');
   var errEl = byId('gateErr');
+  var btn   = byId('gateBtn');
 
   /* ?name=xxx 预填；?nogate=1 跳过入口（仅供预览/截图，且仅当姓名合法或未指定时才生效） */
   var qRaw = '', noGate = false;
@@ -3028,6 +3086,16 @@ function initGate(){
 
   var errCount = 0;
   var shakeTimer = 0;
+  var pingTimer = 0;
+
+  /* 入场动画结束后加 .in：避免报错抖动移除后 gateIn 重新播放，把整卡（含红色提示）再淡入一遍 */
+  if(card){
+    var markIn = function(){ if(card.classList){ card.classList.add('in'); } };
+    try{ card.addEventListener('animationend', function(ev){
+      if(ev && ev.animationName === 'gateIn'){ markIn(); }
+    }); }catch(e){}
+    setTimeout(markIn, 900);               /* 兜底：animationend 未触发时也标记 */
+  }
 
   function clearErr(){
     if(errEl){
@@ -3036,6 +3104,8 @@ function initGate(){
     }
     input.classList.remove('err');
     input.removeAttribute('aria-invalid');
+    if(card){ card.classList.remove('err'); }
+    if(btn){ btn.classList.remove('err-ping'); }
   }
 
   function showErr(msg){
@@ -3045,12 +3115,27 @@ function initGate(){
 
     if(errEl){
       errEl.textContent = text;            /* aria-live=assertive 自动播报 */
+      var cnt = document.createElement('span');
+      cnt.className = 'gate-err-cnt';
+      cnt.setAttribute('aria-hidden', 'true');   /* 次数只做视觉提示，不重复播报 */
+      cnt.textContent = errCount + '/3';
+      errEl.appendChild(cnt);
       errEl.classList.add('on');
     }
     input.classList.add('err');
     input.setAttribute('aria-invalid', 'true');
+    if(card){ card.classList.add('err'); }       /* 卡片红描边 + 顶部红条，持续到重新输入 */
 
-    /* 卡片轻微抖动（减少动态模式下不抖，只留文字） */
+    /* 按钮报错瞬间转红并回弹（减少动态模式下仍是静态红，不做动画重排） */
+    if(btn){
+      btn.classList.remove('err-ping');
+      void btn.offsetWidth;
+      btn.classList.add('err-ping');
+      clearTimeout(pingTimer);
+      pingTimer = setTimeout(function(){ btn.classList.remove('err-ping'); }, 380);
+    }
+
+    /* 卡片抖动 + 红色脉冲（减少动态模式下不播动画，只留静态红色元素） */
     if(card && !REDUCED){
       card.classList.remove('shake');
       void card.offsetWidth;               /* 重置动画 */
@@ -3062,6 +3147,15 @@ function initGate(){
     /* 聚焦 + 全选，方便直接重输 */
     try{ input.focus({ preventScroll:true }); }catch(err){ try{ input.focus(); }catch(err2){} }
     try{ input.select(); }catch(err){}
+
+    /* 小高度/键盘弹起时，确保红色提示落在可视区内（入口容器本身可滚动） */
+    try{
+      if(errEl){
+        var r = errEl.getBoundingClientRect();
+        var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 0;
+        if(vh && (r.bottom > vh - 12 || r.top < 8)){ errEl.scrollIntoView({ block:'nearest', inline:'nearest' }); }
+      }
+    }catch(err){}
   }
 
   /* 重新输入时立即清除报错（入口保持打开） */
