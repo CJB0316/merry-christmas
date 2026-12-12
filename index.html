@@ -711,6 +711,43 @@ body{
   letter-spacing:.04em;
   color:rgba(255,242,204,.42);
 }
+/* 报错提示（aria-live=assertive 播报） */
+.gate-err{
+  position:relative;
+  min-height:1.2em;
+  margin-top:clamp(9px,1.6vh,13px);
+  font-size:clamp(11px,3vw,13px);
+  line-height:1.5;
+  letter-spacing:.02em;
+  color:#FF6B5E;
+  text-shadow:0 0 14px rgba(255,60,40,.35);
+  opacity:0;
+  transform:translateY(-2px);
+  transition:opacity .22s ease, transform .22s ease;
+  pointer-events:none;
+}
+.gate-err.on{opacity:1;transform:none}
+/* 报错态：输入框红色描边（含 :focus，确保聚焦态不被金色焦点样式覆盖） */
+.gate-input.err,
+.gate-input.err:focus,
+.gate-input.err:focus-visible{
+  border-color:rgba(255,72,54,.92);
+  background:rgba(48,6,2,.46);
+  box-shadow:0 0 0 1px rgba(255,72,54,.26) inset,0 0 22px rgba(255,60,40,.30),0 0 0 3px rgba(255,60,40,.12);
+  transition:none;
+}
+/* 报错态：卡片轻微抖动 */
+.gate-card.shake{animation:gateShake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes gateShake{
+  0%{transform:translateX(0)}
+  12%{transform:translateX(-6px)}
+  26%{transform:translateX(5px)}
+  40%{transform:translateX(-4px)}
+  54%{transform:translateX(3px)}
+  68%{transform:translateX(-2px)}
+  84%{transform:translateX(1px)}
+  100%{transform:translateX(0)}
+}
 @media (max-height:520px){
   .gate-card{padding:16px 16px 14px;border-radius:18px}
   .gate-title{font-size:15px;margin-top:8px}
@@ -727,6 +764,8 @@ body{
 @media (prefers-reduced-motion: reduce){
   .gate,.gate-inner{transition:none}
   .gate-card{animation:none}
+  .gate-card.shake{animation:none}          /* 减少动态：只显示文字，不抖动 */
+  .gate-err{transition:none;transform:none}
 }
 </style>
 </head>
@@ -782,20 +821,22 @@ body{
   <button class="btn" id="snowBtn" type="button">撒雪</button>
 </div>
 
-<!-- 前置入口：输入姓名 → 进入 -->
+<!-- 前置入口：校验式姓名门（仅正确姓名放行） -->
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-inner">
-    <div class="gate-card">
+    <div class="gate-card" id="gateCard">
       <p class="gate-kicker">MERRY CHRISTMAS</p>
-      <h2 class="gate-title" id="gateTitle">写下她的名字，拆开这份礼物</h2>
+      <h2 class="gate-title" id="gateTitle">输入姓名，拆开礼物</h2>
       <form class="gate-form" id="gateForm" autocomplete="off" novalidate>
         <input class="gate-input" id="gateInput" type="text" name="recipient"
-               maxlength="12" placeholder="输入她的名字" aria-label="输入她的名字"
+               maxlength="24" placeholder="请输入姓名" aria-label="请输入姓名"
+               aria-describedby="gateErr"
                enterkeyhint="go" autocomplete="off" autocapitalize="off"
                autocorrect="off" spellcheck="false">
-        <button class="gate-btn" id="gateBtn" type="submit">进入</button>
+        <button class="gate-btn" id="gateBtn" type="submit">拆开礼物</button>
       </form>
-      <p class="gate-note" id="gateNote">留空默认为 吴芷燕 · 名字会自动记住</p>
+      <p class="gate-err" id="gateErr" role="alert" aria-live="assertive"></p>
+      <p class="gate-note" id="gateNote">只属于一个人的礼物</p>
     </div>
   </div>
 </div>
@@ -828,6 +869,7 @@ var IS_MOBILE = UA_MOBILE || Math.min(window.innerWidth, window.innerHeight) < 7
 
 /* ---------- 收件人姓名（前置入口写入，粒子点阵 / 文案 / 标题共用） ---------- */
 var DEFAULT_NAME = '吴芷燕';
+var GATE_NAME = '吴芷燕';   /* 唯一合法姓名（校验基准） */
 var NAME_MAX = 12;
 var sName = DEFAULT_NAME;
 
@@ -2871,6 +2913,19 @@ function bindButtons(){
 /* ============================================================
    12. 前置入口（gate）：输入姓名 → 进入
    ============================================================ */
+/* 校验用归一化：全角转半角(NFKC) → 去控制/零宽字符 → 去所有空白(含全角空格/不换行空格) → 去中英文标点 */
+function normalizeName(raw){
+  var v = String(raw == null ? '' : raw);
+  try{ v = v.normalize('NFKC'); }
+  catch(e){ v = v.replace(/[\uFF01-\uFF5E]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/\u3000/g, ' '); }
+  v = v.replace(/[\u0000-\u001F\u007F\u200B-\u200F\u2060\uFEFF]/g, '');
+  v = v.replace(/[\s\u00A0\u3000\u2000-\u200A\u2028\u2029]/g, '');
+  v = v.replace(/[!-\/:-@\[-`{-~]/g, '');
+  v = v.replace(/[\u2000-\u206F\u2E00-\u2E7F\u3000-\u303F\uFE10-\uFE1F\uFF00-\uFF65]/g, '');
+  return v;
+}
+function isCorrectName(raw){ return normalizeName(raw) === GATE_NAME; }
+
 function sanitizeName(raw){
   var v = String(raw == null ? '' : raw);
   v = v.replace(/[\u0000-\u001F\u007F]/g, '');            /* 控制字符 */
@@ -2898,8 +2953,6 @@ function applyName(name){
   if(sub) sub.textContent = '致 ' + sName;
   var l1 = byId('msgL1');
   if(l1) l1.textContent = sName;
-  var note = byId('gateNote');
-  if(note) note.textContent = '留空默认为 ' + DEFAULT_NAME + ' · 名字会自动记住';
 
   /* 祝福语中所有「吴芷燕」字样替换为当前名字 */
   var last = WISHES.length - 1;
@@ -2928,31 +2981,44 @@ function initGate(){
   var gate  = byId('gate');
   var input = byId('gateInput');
   var form  = byId('gateForm');
+  var card  = byId('gateCard');
+  var errEl = byId('gateErr');
 
-  /* ?name=xxx 预填；?nogate=1 跳过入口（仅供预览/截图） */
-  var qName = '', noGate = false;
+  /* ?name=xxx 预填；?nogate=1 跳过入口（仅供预览/截图，且仅当姓名合法或未指定时才生效） */
+  var qRaw = '', noGate = false;
   try{
     var qs = location.search || '';
     var mName = /[?&]name=([^&]*)/.exec(qs);
     if(mName){
-      try{ qName = sanitizeName(decodeURIComponent(mName[1])); }
-      catch(e){ qName = sanitizeName(mName[1]); }
+      try{ qRaw = decodeURIComponent(mName[1]); }
+      catch(e){ qRaw = mName[1]; }
     }
     noGate = /[?&]nogate=1/.test(qs);
   }catch(e){}
 
+  var qName  = sanitizeName(qRaw);          /* 仅用于输入框预填显示 */
+  var qValid = isCorrectName(qRaw);          /* 预填同样要过校验 */
+
+  /* 记忆值：只认合法姓名，非法一律丢弃 */
   var saved = '';
-  try{ saved = sanitizeName(localStorage.getItem(GATE_KEY) || ''); }catch(e){ saved = ''; }
+  try{
+    var sRaw = localStorage.getItem(GATE_KEY) || '';
+    if(sRaw){
+      if(isCorrectName(sRaw)){ saved = GATE_NAME; }
+      else{ try{ localStorage.removeItem(GATE_KEY); }catch(e2){} }
+    }
+  }catch(e){ saved = ''; }
 
   var preset = qName || saved;
+  var bypass = noGate && (!qRaw || qValid);  /* 非法 ?name= 不自动进入 */
 
-  if(!gate || !input || noGate){
+  if(!gate || !input || bypass){
     if(gate){
       gate.style.display = 'none';
       gate.setAttribute('aria-hidden', 'true');
     }
     GATE.open = false;
-    applyName(preset || DEFAULT_NAME);
+    applyName(GATE_NAME);
     onGateClosed();
     return;
   }
@@ -2960,18 +3026,65 @@ function initGate(){
   GATE.open = true;
   if(preset) input.value = preset;
 
+  var errCount = 0;
+  var shakeTimer = 0;
+
+  function clearErr(){
+    if(errEl){
+      errEl.textContent = '';
+      errEl.classList.remove('on');
+    }
+    input.classList.remove('err');
+    input.removeAttribute('aria-invalid');
+  }
+
+  function showErr(msg){
+    errCount++;
+    var text = msg;
+    if(errCount >= 3) text += ' 提示：这份礼物是送给' + GATE_NAME + '的';
+
+    if(errEl){
+      errEl.textContent = text;            /* aria-live=assertive 自动播报 */
+      errEl.classList.add('on');
+    }
+    input.classList.add('err');
+    input.setAttribute('aria-invalid', 'true');
+
+    /* 卡片轻微抖动（减少动态模式下不抖，只留文字） */
+    if(card && !REDUCED){
+      card.classList.remove('shake');
+      void card.offsetWidth;               /* 重置动画 */
+      card.classList.add('shake');
+      clearTimeout(shakeTimer);
+      shakeTimer = setTimeout(function(){ card.classList.remove('shake'); }, 460);
+    }
+
+    /* 聚焦 + 全选，方便直接重输 */
+    try{ input.focus({ preventScroll:true }); }catch(err){ try{ input.focus(); }catch(err2){} }
+    try{ input.select(); }catch(err){}
+  }
+
+  /* 重新输入时立即清除报错（入口保持打开） */
+  input.addEventListener('input', function(){
+    if(errEl && errEl.textContent) clearErr();
+  });
+
   function submit(e){
     if(e && e.preventDefault) e.preventDefault();
     if(!GATE.open || GATE.closing) return;
 
-    var v = sanitizeName(input.value);
-    if(!v) v = DEFAULT_NAME;                 /* 空输入用默认名字 */
+    var raw  = input.value;
+    var norm = normalizeName(raw);
 
+    if(!norm){ showErr('请输入姓名'); return; }                 /* 空输入：报错不放行 */
+    if(norm !== GATE_NAME){ showErr('这个名字不对，再想想'); return; }  /* 非正确姓名：报错不放行 */
+
+    clearErr();
     GATE.closing = true;
     try{ input.blur(); }catch(err){}
 
-    applyName(v);
-    try{ localStorage.setItem(GATE_KEY, v); }catch(err){}
+    applyName(GATE_NAME);                    /* 校验通过：沿用原写入流程 */
+    try{ localStorage.setItem(GATE_KEY, GATE_NAME); }catch(err){}
 
     gate.classList.remove('kb');
     gate.classList.add('out');
