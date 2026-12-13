@@ -104,12 +104,25 @@ body{
   }
 }
 .sub{
+  position:relative;
   margin-top:clamp(5px,1.2vh,12px);
   font-size:clamp(9px,2.1vw,12px);
   letter-spacing:.52em;
   text-indent:.52em;
   color:rgba(255,242,204,.52);
   text-shadow:0 0 12px rgba(255,215,0,.28);
+}
+/* 圣诞红点缀：副标题下方 2px 红色→透明渐隐细线 */
+.sub::after{
+  content:'';position:absolute;left:50%;bottom:calc(-1 * clamp(5px,1.1vh,9px));
+  transform:translateX(-50%);
+  width:min(78%,calc(var(--content-max) * .58));height:2px;
+  border-radius:2px;
+  background:linear-gradient(90deg,
+    rgba(255,59,48,0) 0%,
+    rgba(255,59,48,.62) 50%,
+    rgba(255,59,48,0) 100%);
+  pointer-events:none;
 }
 
 /* ---------- 粒子文字对应的可读文字层 ---------- */
@@ -166,6 +179,19 @@ body{
   max-width:100%;
   margin:0 auto;
 }
+/* 圣诞红点缀：祝福语文字右侧的小红浆果（直径 6px + 暖金高光） */
+.msg.wish .l1::after{
+  content:'';display:inline-block;
+  width:6px;height:6px;border-radius:50%;
+  margin-left:.42em;
+  vertical-align:middle;
+  background:radial-gradient(circle at 36% 30%,
+    #FFEFC6 0 16%,
+    #FF6B5A 40%,
+    #D3121B 76%,
+    #8A0A12 100%);
+  box-shadow:0 0 8px rgba(255,59,48,.52),0 0 14px rgba(255,140,60,.2);
+}
 
 /* ---------- 控制按钮 ---------- */
 .ctrl{
@@ -202,12 +228,12 @@ body{
   transition:box-shadow .34s ease,background .34s ease,border-color .34s ease,transform .18s ease,color .34s ease;
 }
 .btn:hover,.btn:focus-visible{
-  background:rgba(255,215,0,.14);
-  border-color:rgba(255,215,0,.95);
+  background:linear-gradient(135deg,rgba(255,215,0,.20) 0%,rgba(255,59,48,.22) 52%,rgba(255,140,60,.18) 100%);
+  border-color:rgba(255,120,90,.95);
   box-shadow:
-    0 0 18px rgba(255,215,0,.55),
-    0 0 44px rgba(255,140,0,.3),
-    inset 0 0 18px rgba(255,215,0,.16);
+    0 0 18px rgba(255,59,48,.42),
+    0 0 44px rgba(255,140,60,.28),
+    inset 0 0 18px rgba(255,150,80,.18);
   outline:none;
 }
 .btn:active{transform:scale(.955)}
@@ -393,6 +419,70 @@ body{
   box-shadow:0 0 18px rgba(255,215,0,.85);
 }
 
+/* ---------- 圣诞红点缀：盒身红金双色丝带（红主 / 金描边） ---------- */
+.gift-body .ribbon-v{
+  background:linear-gradient(90deg,
+    rgba(122,8,14,.28) 0%,
+    #B3121A 26%,
+    #FF3B30 44%,
+    #FF7367 50%,
+    #FF3B30 56%,
+    #B3121A 74%,
+    rgba(122,8,14,.28) 100%);
+  box-shadow:
+    inset 1px 0 0 rgba(255,214,110,.78),
+    inset -1px 0 0 rgba(255,214,110,.78),
+    0 0 15px rgba(255,59,48,.40),
+    0 0 26px rgba(255,140,60,.16);
+}
+.gift-body .ribbon-h{
+  background:linear-gradient(180deg,
+    rgba(122,8,14,.30) 0%,
+    #B3121A 26%,
+    #FF3B30 42%,
+    #FF7B6F 50%,
+    #FF3B30 58%,
+    #B3121A 74%,
+    rgba(122,8,14,.30) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,214,110,.76),
+    inset 0 -1px 0 rgba(255,214,110,.76),
+    0 0 15px rgba(255,59,48,.36),
+    0 0 26px rgba(255,140,60,.14);
+}
+/* 盒盖边缘一圈细红线 */
+.gift-lid::after{
+  content:'';position:absolute;left:0;right:0;top:0;bottom:0;
+  border-radius:inherit;
+  border:1px solid rgba(255,59,48,.58);
+  box-shadow:inset 0 0 9px rgba(255,59,48,.26);
+  pointer-events:none;
+}
+/* 蝴蝶结：深红 → 亮红渐变 + 暖金高光 */
+.bow-l,.bow-r{
+  border-color:rgba(255,214,110,.82);
+  background:radial-gradient(circle at 50% 36%,
+    #FF7A6B 0%,
+    #FF3B30 26%,
+    #CE131B 62%,
+    #7C0A10 100%);
+  box-shadow:
+    0 0 17px rgba(255,59,48,.44),
+    inset 0 0 13px rgba(255,132,72,.34),
+    inset 0 2px 0 rgba(255,214,120,.52);
+}
+.bow-knot{
+  border-color:rgba(255,226,150,.9);
+  background:radial-gradient(circle at 40% 34%,
+    #FFF0C2 0%,
+    #FF9A6A 26%,
+    #FF3B30 60%,
+    #A40C14 100%);
+  box-shadow:
+    0 0 19px rgba(255,59,48,.62),
+    inset 0 0 9px rgba(255,206,120,.5);
+}
+
 /* 底部光晕 */
 .gift-glow{
   position:absolute;left:50%;bottom:-8%;
@@ -551,6 +641,26 @@ body{
   50%{transform:translate(-50%,-50%) scale(1.08);opacity:.94}
 }
 
+/* 圣诞红点缀：树顶星外围淡红光晕（半径约星的 1.6 倍，峰值 alpha ≈ .17） */
+.tstar i{
+  position:absolute;left:50%;top:50%;
+  width:calc(var(--star-sz,14px) * 1.6);
+  height:calc(var(--star-sz,14px) * 1.6);
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,
+    rgba(255,59,48,.17) 0%,
+    rgba(255,59,48,.10) 46%,
+    rgba(255,59,48,0) 74%);
+  mix-blend-mode:screen;
+  animation:starRedBreath 3.6s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes starRedBreath{
+  0%,100%{opacity:.72}
+  50%{opacity:1}
+}
+
 /* ---------- 无障碍：减少动态 ---------- */
 @media (prefers-reduced-motion: reduce){
   .title{animation:none}
@@ -561,6 +671,7 @@ body{
   .tstar::before,.tstar::after{animation:none}
   .tstar::before{opacity:.66}
   .tstar::after{opacity:.92;transform:translate(-50%,-50%) scale(1)}
+  .tstar i{animation:none;opacity:1}
   #gl.cam,#fx2d.cam,#snow.cam,#giftCv.cam{animation:none}
   .lift{display:none}
 }
@@ -809,7 +920,7 @@ body{
 <canvas id="snow"></canvas>
 <canvas id="giftCv"></canvas>
 <div class="lift" id="lift" aria-hidden="true"></div>
-<div class="tstar" id="tstar" aria-hidden="true"></div>
+<div class="tstar" id="tstar" aria-hidden="true"><i></i></div>
 
 <div class="gift" id="gift" role="button" tabindex="0" aria-label="轻触拆开礼盒">
   <div class="gift-glow"></div>
@@ -924,8 +1035,15 @@ var CFG = {
   TREE_BASE: -0.92,
   TREE_H: 1.78,
   TREE_R: 0.52,
-  TREE_TURNS: 5.6
+  TREE_TURNS: 5.6,
+  RED_PARTICLE_RATIO: 0.04,   /* 圣诞红点缀：树上红色装饰粒子占比 */
+  RED_SNOW_RATIO: 0.06        /* 圣诞红点缀：暖红色雪花占比 */
 };
+
+/* 圣诞红配色（深红 #B3121A -> 亮红 #FF3B30） */
+var C_RED_DEEP   = [0.702, 0.0706, 0.102];
+var C_RED_BRIGHT = [1.0,   0.231,  0.188];
+var RED_COUNT = 0;
 
 var cv     = byId('gl');
 var cv2d   = byId('fx2d');
@@ -1146,6 +1264,10 @@ var FS_BG = [
   '  float rim = smoothstep(0.055, 0.0, abs(ndcY - arcY));',
   '  col += vec3(0.937, 0.894, 0.820) * rim * 0.62 * u_horizon;',
   '',
+  '  /* 圣诞红点缀：地平线附近极淡红色辉光（峰值 alpha ≈ 0.095 ≤ 0.10） */',
+  '  float redHalo = smoothstep(0.30, 0.0, abs(ndcY - arcY)) * smoothstep(1.40, 0.0, abs(ndcX));',
+  '  col += vec3(1.0, 0.15, 0.12) * redHalo * 0.095 * u_horizon;',
+  '',
   '  float gd = length(vec2(ndcX, ndcY - (u_treeTop + 0.14)));',
   '  float pulse = 0.62 + 0.38 * sin(u_time * 1.75);',
   '  col += vec3(1.0, 0.72, 0.26) * exp(-gd * 3.4) * 0.52 * pulse;',
@@ -1273,7 +1395,9 @@ var P = {
   tx:   new Float32Array(N),
   ty:   new Float32Array(N),
   cx:   new Float32Array(N),
-  cy:   new Float32Array(N)
+  cy:   new Float32Array(N),
+  red:  new Uint8Array(N),      /* 1 = 红色装饰粒子（红球/红果，约占 4%） */
+  rph:  new Float32Array(N)     /* 红色粒子颜色/闪烁相位 */
 };
 
 var posBuf   = new Float32Array(N * 2);
@@ -1319,7 +1443,36 @@ function initParticles(){
 
     P.cx[i] = 0;
     P.cy[i] = -1.2;
+    P.red[i] = 0;
+    P.rph[i] = 0;
   }
+
+  /* 圣诞红点缀：按索引等距挑选约 4% 的粒子标为红色装饰球，位置/几何参数完全不变。
+     候选池排除"最亮的 35%"粒子（sz*al 前段），避免红球压掉主体最亮金光的 p99；
+     sz/al 与位置无关，因此空间分布仍然均匀不结块。 */
+  var nRed = Math.max(1, Math.round(N * CFG.RED_PARTICLE_RATIO));
+  var scores = [];
+  for(var si = 0; si < N; si++) scores.push(P.sz[si] * P.al[si]);
+  var sorted = scores.slice().sort(function(a, b){ return a - b; });
+  var cut = sorted[Math.min(N - 1, Math.floor(N * 0.65))];
+  var cand = [];
+  for(var ci = 0; ci < N; ci++){
+    if(scores[ci] <= cut) cand.push(ci);
+  }
+  if(cand.length < nRed * 2){
+    cand = [];
+    for(var cj = 0; cj < N; cj++) cand.push(cj);
+  }
+  for(var k = 0; k < nRed; k++){
+    var ri = cand[Math.min(cand.length - 1, Math.floor((k + 0.5) * cand.length / nRed))];
+    P.red[ri] = 1;
+    P.rph[ri] = (ri * 0.6180339887) % 1 * Math.PI * 2;
+  }
+  /* 红色粒子略大一点，模拟挂饰红球 */
+  for(var q = 0; q < N; q++){
+    if(P.red[q] === 1) P.sz[q] *= 1.62;
+  }
+  RED_COUNT = nRed;
 }
 
 /* ============================================================
@@ -1680,6 +1833,23 @@ function updateParticles(time){
       al = al * (1 - nebW * 0.35);
     }
 
+    /* 圣诞红点缀：树上红色装饰球（深红→亮红渐变 + 轻微呼吸闪烁），仅树形阶段生效 */
+    if(P.red[i] === 1){
+      var rw = 1 - clamp(textW * 1.7, 0, 1) - clamp(nebW * 0.8, 0, 1);
+      if(rw > 0.001){
+        var rb = 0.5 + 0.5 * Math.sin(time * 1.55 + P.rph[i]);
+        var gk = 0.5 + 0.5 * Math.sin(P.rph[i] * 1.7);
+        var rr = lerp(C_RED_DEEP[0], C_RED_BRIGHT[0], gk) * (0.84 + 0.16 * rb);
+        var rg = lerp(C_RED_DEEP[1], C_RED_BRIGHT[1], gk) * (0.84 + 0.16 * rb);
+        var rbf = lerp(C_RED_DEEP[2], C_RED_BRIGHT[2], gk) * (0.84 + 0.16 * rb);
+        cr = cr * (1 - rw) + rr * rw;
+        cg = cg * (1 - rw) + rg * rw;
+        cb = cb * (1 - rw) + rbf * rw;
+        sz *= 1 + rw * (0.42 + 0.18 * rb);
+        al = clamp(al * (1 + rw * 0.34 * rb), 0, 1);
+      }
+    }
+
     var o = i * 7;
     ptData[o]     = x;
     ptData[o + 1] = y;
@@ -1828,6 +1998,16 @@ function draw2D(time){
   ctx2d.stroke();
   ctx2d.shadowBlur = 0;
 
+  /* 圣诞红点缀：地平线附近极淡红色辉光（alpha ≤ .10） */
+  var redHalo = ctx2d.createRadialGradient(cx, arcBase, 0, cx, arcBase, Math.max(w, h) * 0.60);
+  redHalo.addColorStop(0, 'rgba(255,59,48,0.088)');
+  redHalo.addColorStop(0.46, 'rgba(255,59,48,0.036)');
+  redHalo.addColorStop(1, 'rgba(255,59,48,0)');
+  ctx2d.fillStyle = redHalo;
+  ctx2d.beginPath();
+  ctx2d.ellipse(cx, arcBase, w * 0.78, h * 0.17, 0, 0, Math.PI * 2);
+  ctx2d.fill();
+
   /* 粒子树 */
   var flow = time * 0.42;
   /* 树体呼吸：1 ± 0.18（明暗幅度 ±18%），整体基准 0.92 防止峰值削平 */
@@ -1877,6 +2057,23 @@ function draw2D(time){
     }
     else if(dimTree2 < 1){
       a3 *= dimTree2;
+    }
+
+    /* 圣诞红点缀：红色装饰球（与 GL 路径同口径） */
+    if(P.red[i] === 1){
+      var rw2 = 1 - clamp(textW2 * 1.7, 0, 1) - clamp(ST.nebW * 0.8, 0, 1);
+      if(rw2 > 0.001){
+        var rb2 = 0.5 + 0.5 * Math.sin(time * 1.55 + P.rph[i]);
+        var gk2 = 0.5 + 0.5 * Math.sin(P.rph[i] * 1.7);
+        var mr = lerp(C_RED_DEEP[0], C_RED_BRIGHT[0], gk2) * (0.84 + 0.16 * rb2);
+        var mg = lerp(C_RED_DEEP[1], C_RED_BRIGHT[1], gk2) * (0.84 + 0.16 * rb2);
+        var mb = lerp(C_RED_DEEP[2], C_RED_BRIGHT[2], gk2) * (0.84 + 0.16 * rb2);
+        rr = rr * (1 - rw2) + mr * rw2;
+        gg = gg * (1 - rw2) + mg * rw2;
+        bb = bb * (1 - rw2) + mb * rw2;
+        r3 *= 1 + rw2 * (0.42 + 0.18 * rb2);
+        a3 = clamp(a3 * (1 + rw2 * 0.34 * rb2), 0, 1);
+      }
     }
 
     ctx2d.beginPath();
@@ -2199,6 +2396,33 @@ window.__jingle = {
 /* ============================================================
    9. 撒雪彩蛋（金色描边辉光粒子）
    ============================================================ */
+/* 只读探针：供自动化量化验证读取红点缀比例，不参与渲染逻辑 */
+window.__xmas = {
+  particles: function(){
+    var nRed = 0;
+    for(var i = 0; i < N; i++){ if(P.red[i] === 1) nRed++; }
+    return { particles: N, redParticles: nRed, ratio: N ? (nRed / N) : 0 };
+  },
+  snow: function(){
+    var n = flakes.length, r = 0;
+    for(var i = 0; i < n; i++){ if(flakes[i].red) r++; }
+    return { flakes: n, redFlakes: r, ratio: n ? (r / n) : 0 };
+  },
+  palette: {
+    redDeep: C_RED_DEEP,
+    redBright: C_RED_BRIGHT,
+    snowRed: '#FF6B6B',
+    particleRatio: CFG.RED_PARTICLE_RATIO,
+    snowRatio: CFG.RED_SNOW_RATIO
+  },
+  state: function(){
+    return {
+      phase: ST.phase, pp: ST.pp, treeW: ST.treeW, textW: ST.textW,
+      nebW: ST.nebW, tier: QUALITY.tier, gl: GL_OK
+    };
+  }
+};
+
 var flakes = [];
 var snowRAF = null;
 var snowCtx = null;
@@ -2210,9 +2434,15 @@ function snowBurst(){
   var dpr = dprCap();
   var w = snowCv.width, h = snowCv.height;
   var count = QUALITY.tier === 0 ? 70 : (QUALITY.tier === 1 ? 100 : 130);
+  /* 圣诞红点缀：每批按 6% 精确配额均匀挑片，避免小样本比例漂移 */
+  var nRedSnow = Math.max(1, Math.round(count * CFG.RED_SNOW_RATIO));
 
   for(var i = 0; i < count; i++){
-    flakes.push({
+    var isRed = false;
+    for(var k = 0; k < nRedSnow; k++){
+      if(i === Math.floor((k + 0.5) * count / nRedSnow)){ isRed = true; break; }
+    }
+    var fl = {
       x: Math.random() * w,
       y: -Math.random() * h * 0.4,
       vx: (Math.random() - 0.5) * 0.55 * dpr,
@@ -2221,8 +2451,10 @@ function snowBurst(){
       a: 0.45 + Math.random() * 0.55,
       gold: Math.random() < 0.72,
       sw: Math.random() * Math.PI * 2,
-      sws: 0.6 + Math.random() * 1.4
-    });
+      sws: 0.6 + Math.random() * 1.4,
+      red: isRed
+    };
+    flakes.push(fl);
   }
   if(!snowRAF) snowRAF = requestAnimationFrame(snowLoop);
 }
@@ -2246,8 +2478,13 @@ function snowLoop(now){
     }
 
     snowCtx.beginPath();
-    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    if(f.gold){
+    snowCtx.arc(f.x, f.y, f.red ? f.r * 0.94 : f.r, 0, Math.PI * 2);
+    if(f.red){
+      /* 圣诞红点缀：暖红色雪花（#FF6B6B 系，亮度略收，不抢主体） */
+      snowCtx.fillStyle = 'rgba(255,107,107,' + (f.a * 0.88).toFixed(3) + ')';
+      snowCtx.shadowColor = 'rgba(255,90,90,0.85)';
+      snowCtx.shadowBlur = 8;
+    }else if(f.gold){
       snowCtx.fillStyle = 'rgba(255,215,0,' + f.a.toFixed(3) + ')';
       snowCtx.shadowColor = 'rgba(255,215,0,0.9)';
       snowCtx.shadowBlur = 9;
@@ -2675,7 +2912,9 @@ function rebuildParticles(newN){
     tx:   new Float32Array(N),
     ty:   new Float32Array(N),
     cx:   new Float32Array(N),
-    cy:   new Float32Array(N)
+    cy:   new Float32Array(N),
+    red:  new Uint8Array(N),
+    rph:  new Float32Array(N)
   };
   posBuf   = new Float32Array(N * 2);
   colBuf   = new Float32Array(N * 3);
