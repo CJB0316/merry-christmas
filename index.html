@@ -661,6 +661,125 @@ body{
   50%{opacity:1}
 }
 
+/* ---------- 圣诞红点缀（追加）：圣诞帽 / 冬青红果 / 拐杖糖（纯 CSS，零外部依赖） ---------- */
+/* 1) 圣诞帽公共结构：红帽身 + 白帽檐 + 白绒球 */
+.santa-hat{
+  position:absolute;
+  display:block;
+  pointer-events:none;
+  z-index:2;
+  transform-origin:50% 100%;
+  animation:hatSway 3.6s ease-in-out infinite;
+}
+.santa-hat .sh-cone{
+  position:absolute;left:0;bottom:0;width:100%;height:78%;
+  background:linear-gradient(158deg,#FF6A5C 0%,#E01B24 32%,#B3121A 72%,#8A0A12 100%);
+  clip-path:polygon(2% 100%,98% 100%,62% 0%);
+  border-radius:2px;
+}
+.santa-hat .sh-brim{
+  position:absolute;left:-6%;bottom:-3%;width:112%;height:25%;
+  border-radius:999px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFF5E9 54%,#E0D6C6 100%);
+  box-shadow:0 0 2px rgba(255,255,255,.32);
+}
+.santa-hat .sh-pom{
+  position:absolute;left:47%;top:-13%;width:30%;height:30%;
+  border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#FFFFFF 0 44%,#F3ECDE 78%,#D9D0BF 100%);
+  box-shadow:0 0 2px rgba(255,255,255,.38);
+}
+@keyframes hatSway{
+  0%,100%{transform:rotate(-3deg)}
+  50%{transform:rotate(3deg)}
+}
+/* 1a) 树顶金星右上方小圣诞帽：宽约为星宽的 0.66 倍，仅轻搭星顶右角 */
+.star-hat{
+  left:calc(var(--star-sz,14px) * 0.24);
+  top:calc(var(--star-sz,14px) * -0.66);
+  width:calc(var(--star-sz,14px) * 0.66);
+  height:calc(var(--star-sz,14px) * 0.76);
+}
+/* 1b) 「致 XXX」署名右侧小圣诞帽：19x21px，绝对定位不参与行内排版，垂直居中于文字 */
+.sign-hat{
+  left:100%;
+  top:50%;
+  margin-left:2px;
+  margin-top:-10.5px;
+  width:19px;height:21px;
+}
+.sign-hat .sh-cone{height:80%}
+.sign-hat .sh-brim{height:24%}
+
+/* 2) 蝴蝶结正中央冬青叶 + 红果（整簇宽 ≈ 礼盒宽 11.4%，不超 12%） */
+.holly{
+  position:absolute;left:50%;top:56%;
+  width:21.2%;height:25%;
+  transform:translate(-50%,-50%);
+  z-index:5;
+  pointer-events:none;
+}
+.holly-leaf{
+  position:absolute;
+  width:48%;height:74%;
+  border-radius:0 100% 0 100%;
+  background:linear-gradient(148deg,#3AA35C 0%,#2E8B47 44%,#1E6B33 100%);
+  box-shadow:0 0 5px rgba(30,107,51,.48);
+}
+.hl-a{left:0;top:8%;transform:rotate(-34deg)}
+.hl-b{right:0;top:8%;transform:rotate(34deg) scaleX(-1)}
+.holly-berry{
+  position:absolute;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#FF8D7D 0 18%,#E01B24 52%,#A80C12 100%);
+  box-shadow:0 0 5px rgba(224,27,36,.6);
+}
+.hb-a{left:22%;top:44%;width:26%;height:26%}
+.hb-b{left:47%;top:60%;width:30%;height:30%}
+.hb-c{left:60%;top:34%;width:24%;height:24%}
+.gift.opening .holly{animation:hollyOut .6s ease-out forwards}
+@keyframes hollyOut{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+}
+
+/* 3) 祝福语左侧拐杖糖：红白斜条纹，弯曲钩形 */
+.candy-cane{
+  --cane-h:30px;
+  display:inline-block;
+  position:relative;
+  width:calc(var(--cane-h) * 0.42);
+  height:var(--cane-h);
+  margin-right:8px;
+  vertical-align:middle;
+  pointer-events:none;
+}
+.candy-cane::before{
+  content:'';
+  position:absolute;left:0;bottom:0;
+  width:calc(var(--cane-h) * 0.17);
+  top:calc(var(--cane-h) * 0.19);
+  border-radius:0 0 3px 3px;
+  background:repeating-linear-gradient(-46deg,
+    #E01B24 0 4.4px,#FFFFFF 4.4px 8.8px);
+  box-shadow:0 0 6px rgba(255,59,48,.34);
+}
+.candy-cane::after{
+  content:'';
+  position:absolute;left:0;top:0;
+  width:calc(var(--cane-h) * 0.42);
+  height:calc(var(--cane-h) * 0.42);
+  border-radius:50%;
+  background:repeating-linear-gradient(-46deg,
+    #E01B24 0 4.4px,#FFFFFF 4.4px 8.8px);
+  -webkit-mask:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0 17%,#000 19%);
+  mask:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0 17%,#000 19%);
+  clip-path:polygon(0 0,100% 0,100% 50%,50% 50%,50% 100%,0 100%);
+}
+@media (max-width:520px){
+  .candy-cane{--cane-h:27px}
+}
+
 /* ---------- 无障碍：减少动态 ---------- */
 @media (prefers-reduced-motion: reduce){
   .title{animation:none}
@@ -672,6 +791,9 @@ body{
   .tstar::before{opacity:.66}
   .tstar::after{opacity:.92;transform:translate(-50%,-50%) scale(1)}
   .tstar i{animation:none;opacity:1}
+  /* 新增圣诞元素：不摆动、不旋转，仅静态显示 */
+  .santa-hat,.sign-hat{animation:none;transform:none}
+  .gift.opening .holly{animation:none}
   #gl.cam,#fx2d.cam,#snow.cam,#giftCv.cam{animation:none}
   .lift{display:none}
 }
@@ -920,7 +1042,7 @@ body{
 <canvas id="snow"></canvas>
 <canvas id="giftCv"></canvas>
 <div class="lift" id="lift" aria-hidden="true"></div>
-<div class="tstar" id="tstar" aria-hidden="true"><i></i></div>
+<div class="tstar" id="tstar" aria-hidden="true"><i></i><span class="santa-hat star-hat"><span class="sh-cone"></span><span class="sh-brim"></span><span class="sh-pom"></span></span></div>
 
 <div class="gift" id="gift" role="button" tabindex="0" aria-label="轻触拆开礼盒">
   <div class="gift-glow"></div>
@@ -936,6 +1058,13 @@ body{
         <span class="bow-l"></span>
         <span class="bow-r"></span>
         <span class="bow-knot"></span>
+        <span class="holly" aria-hidden="true">
+          <span class="holly-leaf hl-a"></span>
+          <span class="holly-leaf hl-b"></span>
+          <span class="holly-berry hb-a"></span>
+          <span class="holly-berry hb-b"></span>
+          <span class="holly-berry hb-c"></span>
+        </span>
       </div>
     </div>
   </div>
@@ -945,7 +1074,7 @@ body{
 
 <div class="hud">
   <h1 class="title">Merry Christmas</h1>
-  <div class="sub">致 吴芷燕</div>
+  <div class="sub">致 <span class="sub-name" id="subName">吴芷燕</span><span class="santa-hat sign-hat" aria-hidden="true"><span class="sh-cone"></span><span class="sh-brim"></span><span class="sh-pom"></span></span></div>
 </div>
 
 <div class="msg" id="msg">
@@ -2799,6 +2928,17 @@ function updateMsg(){
   }
 }
 
+/* 祝福语落地：保留左侧拐杖糖，只替换文字节点 */
+function setWishText(el, txt){
+  if(!el) return;
+  while(el.firstChild) el.removeChild(el.firstChild);
+  var cane = document.createElement('span');
+  cane.className = 'candy-cane';
+  cane.setAttribute('aria-hidden', 'true');
+  el.appendChild(cane);
+  el.appendChild(document.createTextNode(txt));
+}
+
 /* 祝福语轮播：按时间轴进度逐句淡入淡出 */
 function updateWish(){
   var el = byId('wish');
@@ -2821,7 +2961,7 @@ function updateWish(){
   if(idx !== wishIdx){
     wishIdx = idx;
     var l1 = byId('wishL1');
-    if(l1) l1.textContent = WISHES[idx];
+    if(l1) setWishText(l1, WISHES[idx]);
   }
   el.style.opacity = a.toFixed(3);
 }
@@ -3221,17 +3361,25 @@ function applyName(name){
   sName = name || DEFAULT_NAME;
 
   try{ document.title = 'Merry Christmas · ' + sName; }catch(e){}
-  var sub = document.querySelector('.hud .sub');
-  if(sub) sub.textContent = '致 ' + sName;
+  var subName = byId('subName');
+  if(subName){
+    subName.textContent = sName;
+  }else{
+    var sub = document.querySelector('.hud .sub');
+    if(sub) sub.textContent = '致 ' + sName;
+  }
   var l1 = byId('msgL1');
-  if(l1) l1.textContent = sName;
+  if(l1){
+    /* 常规动态流程：静态文案阶段不加拐杖糖，避免与祝福语阶段重复出现 */
+    if(REDUCED){ setWishText(l1, sName); } else { l1.textContent = sName; }
+  }
 
   /* 祝福语中所有「吴芷燕」字样替换为当前名字 */
   var last = WISHES.length - 1;
   WISHES[last] = sName + '，圣诞快乐，新年顺遂';
   if(wishIdx === last){
     var w1 = byId('wishL1');
-    if(w1) w1.textContent = WISHES[last];
+    if(w1) setWishText(w1, WISHES[last]);
   }
 
   buildTextSets();
@@ -3485,7 +3633,7 @@ function boot(){
     var msg = byId('msg');
     var l1 = byId('msgL1');
     var l2 = byId('msgL2');
-    if(l1) l1.textContent = sName;
+    if(l1) setWishText(l1, sName);   /* 保留左侧拐杖糖，只替换文字 */
     if(l2) l2.textContent = '圣诞快乐 · 愿你被温柔以待';
     if(msg) msg.classList.add('on');
   }
