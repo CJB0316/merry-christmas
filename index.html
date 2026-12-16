@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050505">
-<title>Merry Christmas · 吴芷燕</title>
+<title>Merry Christmas</title>
 <style>
 :root{
   --bg:#050505;
@@ -1074,11 +1074,11 @@ body{
 
 <div class="hud">
   <h1 class="title">Merry Christmas</h1>
-  <div class="sub">致 <span class="sub-name" id="subName">吴芷燕</span><span class="santa-hat sign-hat" aria-hidden="true"><span class="sh-cone"></span><span class="sh-brim"></span><span class="sh-pom"></span></span></div>
+  <div class="sub">致 <span class="sub-name" id="subName"></span><span class="santa-hat sign-hat" aria-hidden="true"><span class="sh-cone"></span><span class="sh-brim"></span><span class="sh-pom"></span></span></div>
 </div>
 
 <div class="msg" id="msg">
-  <div class="l1" id="msgL1">吴芷燕</div>
+  <div class="l1" id="msgL1"></div>
   <div class="l2" id="msgL2">圣诞快乐 · 愿你被温柔以待</div>
 </div>
 
@@ -1141,10 +1141,10 @@ var UA_MOBILE = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(UA);
 var IS_MOBILE = UA_MOBILE || Math.min(window.innerWidth, window.innerHeight) < 700;
 
 /* ---------- 收件人姓名（前置入口写入，粒子点阵 / 文案 / 标题共用） ---------- */
-var DEFAULT_NAME = '吴芷燕';
+var DEFAULT_NAME = '';        /* 兜底空值：任何位置都不预先携带姓名 */
 var GATE_NAME = '吴芷燕';   /* 唯一合法姓名（校验基准） */
 var NAME_MAX = 12;
-var sName = DEFAULT_NAME;
+var sName = '';            /* 姓名门校验通过前保持为空：不显示、不绘制任何姓名 */
 
 /* 前置入口（gate）状态 */
 var GATE = { open:false, closing:false, started:false };
@@ -1721,7 +1721,8 @@ function nameUnits(str){
 
 /* 姓名点阵：目标宽度按字符数在 55%~80% 视口宽之间取值，再受高度上限二次收窄 */
 function buildNameSet(fs, step){
-  var txt = sName || DEFAULT_NAME;
+  var txt = sName;                 /* 未通过姓名门时为空：直接不生成姓名点阵 */
+  if(!txt) return;
   var sNamePx = sampleText(txt, fs, FONT_CN, step);
   if(!sNamePx) return;
 
@@ -2891,7 +2892,7 @@ var WISHES = [
   '愿冬夜有暖灯，长路有归人',
   '愿星光不负赶路人，岁月不负有心人',
   '愿你有酒有肉有朋友，无病无灾无烦忧',
-  DEFAULT_NAME + '，圣诞快乐，新年顺遂'
+  '圣诞快乐，新年顺遂'          /* 占位文案：姓名门通过后由 applyName() 覆写为「姓名，圣诞快乐，新年顺遂」 */
 ];
 var wishIdx = -1;
 
@@ -3120,7 +3121,7 @@ var CODE_LINES = [
   '  return 0;',
   '}',
   'document.title = "Merry Christmas";',
-  'var name = "吴芷燕";',
+  'var name = "Merry";',
   'function wish(n){ return "平安" + n; }',
   'window.addEventListener("load", boot);',
   'requestAnimationFrame(render);',
@@ -3374,7 +3375,7 @@ function applyName(name){
     if(REDUCED){ setWishText(l1, sName); } else { l1.textContent = sName; }
   }
 
-  /* 祝福语中所有「吴芷燕」字样替换为当前名字 */
+  /* 祝福语末句：姓名占位替换为当前名字 */
   var last = WISHES.length - 1;
   WISHES[last] = sName + '，圣诞快乐，新年顺遂';
   if(wishIdx === last){
@@ -3633,7 +3634,7 @@ function boot(){
     var msg = byId('msg');
     var l1 = byId('msgL1');
     var l2 = byId('msgL2');
-    if(l1) setWishText(l1, sName);   /* 保留左侧拐杖糖，只替换文字 */
+    if(l1 && sName) setWishText(l1, sName);   /* 保留左侧拐杖糖，只替换文字 */
     if(l2) l2.textContent = '圣诞快乐 · 愿你被温柔以待';
     if(msg) msg.classList.add('on');
   }
