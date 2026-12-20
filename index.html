@@ -3406,7 +3406,7 @@ function initGate(){
   var errEl = byId('gateSr');
   var btn   = byId('gateBtn');
 
-  /* ?name=xxx 预填；?nogate=1 跳过入口（仅供预览/截图，且仅当姓名合法或未指定时才生效） */
+  /* ?name=xxx 不再预填输入框，仅在配合 ?nogate=1 时作为跳过入口的合法性凭据；?nogate=1 跳过入口（仅供预览/截图） */
   var qRaw = '', noGate = false;
   try{
     var qs = location.search || '';
@@ -3418,20 +3418,9 @@ function initGate(){
     noGate = /[?&]nogate=1/.test(qs);
   }catch(e){}
 
-  var qName  = sanitizeName(qRaw);          /* 仅用于输入框预填显示 */
-  var qValid = isCorrectName(qRaw);          /* 预填同样要过校验 */
+  var qValid = isCorrectName(qRaw);          /* 仅用于判定 ?name= 是否合法，不参与输入框预填 */
 
-  /* 记忆值：只认合法姓名，非法一律丢弃 */
-  var saved = '';
-  try{
-    var sRaw = localStorage.getItem(GATE_KEY) || '';
-    if(sRaw){
-      if(isCorrectName(sRaw)){ saved = GATE_NAME; }
-      else{ try{ localStorage.removeItem(GATE_KEY); }catch(e2){} }
-    }
-  }catch(e){ saved = ''; }
-
-  var preset = qName || saved;
+  /* 输入框永远从空白开始：?name= 与 localStorage 记录一律不预填、不自动跳过姓名门 */
   var bypass = noGate && (!qRaw || qValid);  /* 非法 ?name= 不自动进入 */
 
   if(!gate || !input || bypass){
@@ -3446,7 +3435,7 @@ function initGate(){
   }
 
   GATE.open = true;
-  if(preset) input.value = preset;
+  input.value = '';           /* 恒为空：每次打开都必须由访客手动输入 */
 
   var errCount = 0;
   var errOn = false;          /* 报错态标记：控制红色视觉的清除，不依赖任何 DOM 文本 */
