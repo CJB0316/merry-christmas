@@ -1033,7 +1033,180 @@ body{
   .gate-card{animation:none}
   .gate-card.shake{animation:none}          /* 减少动态：不抖动、不脉冲，只留静态红色描边/红边/红条 */
 }
+
+/* ---------- 开放时间闸门（lock）：黑金玻璃拟态 + 金色细描边 ---------- */
+/* 未到开放时刻时独占全屏；html.locked 同时彻底隐藏姓名门、礼盒、HUD、粒子树等全部页面内容 */
+html.locked{overflow:hidden}
+html.locked body > canvas,
+html.locked body > .lift,
+html.locked body > .tstar,
+html.locked body > .gift,
+html.locked body > .hud,
+html.locked body > .msg,
+html.locked body > .hint,
+html.locked body > .note,
+html.locked body > .ctrl,
+html.locked body > .gate{display:none !important}
+
+.lock{
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  z-index:80;                              /* 高于姓名门（z-index:60），解锁后淡出露出姓名门 */
+  display:none;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding:
+    calc(var(--safe-t) + 20px)
+    calc(var(--safe-r) + 16px)
+    calc(var(--safe-b) + 20px)
+    calc(var(--safe-l) + 16px);
+  background:
+    radial-gradient(ellipse 76% 56% at 50% 42%, rgba(255,150,20,.13) 0%, rgba(255,140,0,.04) 42%, rgba(0,0,0,0) 76%),
+    radial-gradient(ellipse 130% 104% at 50% 50%, rgba(12,9,4,.88) 0%, rgba(5,5,5,.96) 64%, #050505 100%);
+  -webkit-backdrop-filter:blur(14px) saturate(116%);
+  backdrop-filter:blur(14px) saturate(116%);
+  opacity:1;
+  visibility:visible;
+  transition:opacity .8s cubic-bezier(.22,.61,.36,1), visibility .8s linear;
+}
+html.locked body > .lock{display:flex}
+.lock.out{opacity:0;visibility:hidden;pointer-events:none}
+.lock-card{
+  position:relative;
+  width:min(92vw,520px);
+  max-width:100%;
+  text-align:center;
+  border-radius:22px;
+  padding:clamp(24px,5vw,38px) clamp(18px,4.4vw,34px) clamp(20px,4vw,30px);
+  border:1px solid rgba(255,215,0,.34);
+  background:linear-gradient(158deg,
+    rgba(255,242,204,.10) 0%,
+    rgba(255,215,0,.045) 36%,
+    rgba(22,15,4,.52) 70%,
+    rgba(8,7,4,.64) 100%);
+  box-shadow:
+    0 1px 0 rgba(255,242,204,.26) inset,
+    0 0 0 1px rgba(255,215,0,.07) inset,
+    0 20px 64px rgba(0,0,0,.66),
+    0 0 48px rgba(255,140,0,.16);
+  -webkit-backdrop-filter:blur(18px) saturate(120%);
+  backdrop-filter:blur(18px) saturate(120%);
+  animation:lockIn .72s cubic-bezier(.22,.61,.36,1) both;
+}
+.lock-card::before{
+  content:'';position:absolute;left:8%;right:8%;top:0;height:1px;
+  background:linear-gradient(90deg,rgba(255,215,0,0),rgba(255,215,0,.82),rgba(255,215,0,0));
+  pointer-events:none;
+}
+@keyframes lockIn{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+.lock-kicker{
+  position:relative;
+  font-size:clamp(8px,2vw,10px);
+  letter-spacing:.46em;text-indent:.46em;
+  color:rgba(255,215,0,.62);
+  text-shadow:0 0 14px rgba(255,215,0,.30);
+}
+.lock-title{
+  position:relative;
+  margin:clamp(10px,2.2vh,18px) 0 0;
+  font-family:"Songti SC","STSong","Microsoft YaHei",serif;
+  font-size:clamp(16px,4.3vw,23px);
+  font-weight:600;
+  line-height:1.55;
+  letter-spacing:.02em;
+  color:var(--warm);
+  text-shadow:0 0 18px rgba(255,215,0,.32),0 0 44px rgba(255,140,0,.14);
+}
+.lock-cd{
+  position:relative;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:clamp(4px,1.6vw,10px);
+  margin-top:clamp(16px,3.2vh,26px);
+}
+.cd-cell{
+  flex:0 0 auto;
+  min-width:clamp(52px,13.6vw,86px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+}
+.cd-num{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  padding:clamp(6px,1.7vw,12px) 0;
+  border-radius:12px;
+  border:1px solid rgba(255,215,0,.20);
+  background:rgba(0,0,0,.34);
+  box-shadow:0 0 0 1px rgba(255,215,0,.04) inset,0 8px 22px rgba(0,0,0,.40) inset;
+  font-family:"SFMono-Regular",Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;
+  font-size:clamp(22px,6.8vw,44px);
+  font-weight:700;
+  line-height:1.1;
+  letter-spacing:.02em;
+  color:#FFD54A;                           /* 金色等宽数字 */
+  text-shadow:0 0 18px rgba(255,180,0,.42),0 0 42px rgba(255,140,0,.18);
+  transform-origin:50% 60%;
+}
+.cd-unit{
+  font-size:clamp(10px,2.8vw,13px);
+  letter-spacing:.16em;text-indent:.16em;
+  color:rgba(255,242,204,.46);
+}
+@keyframes cdTick{
+  0%{transform:scale(1)}
+  36%{transform:scale(1.06)}
+  100%{transform:scale(1)}
+}
+.cd-num.tick{animation:cdTick .26s ease-out both}
+.lock-note{
+  position:relative;
+  margin-top:clamp(14px,2.6vh,20px);
+  font-size:clamp(10px,2.6vw,12px);
+  letter-spacing:.06em;
+  color:rgba(255,242,204,.42);
+}
+@media (max-height:560px){
+  .lock-card{padding:16px 16px 14px;border-radius:18px}
+  .lock-title{font-size:15px;margin-top:8px}
+  .lock-cd{margin-top:12px}
+  .lock-note{margin-top:10px}
+}
+@media (min-width:1024px) and (min-height:560px){
+  .lock-card{width:min(46vw,560px);padding:44px 44px 34px;border-radius:24px}
+  .cd-cell{min-width:96px}
+  .cd-num{font-size:46px}
+}
+@media (prefers-reduced-motion: reduce){
+  .lock{transition:none}
+  .lock-card{animation:none}
+  .cd-num.tick{animation:none}             /* 减少动态：数字不跳动、不缩放，只做数值刷新 */
+}
 </style>
+<script>
+/* 开放时间闸门预判（head 内尽早执行，避免先闪出姓名门）：
+   基准统一用带时区偏移的字符串解析，得到北京时间 2026-12-24 20:00 的绝对时间戳 */
+(function(){
+  try{
+    var OPEN_AT = new Date('2026-12-24T20:00:00+08:00').getTime();
+    var q = location.search || '';
+    var bypass = /[?&]open=1(?:&|$)/.test(q);
+    if(!bypass && Date.now() < OPEN_AT){
+      document.documentElement.className += ' locked';
+    }
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -1113,6 +1286,21 @@ body{
     </div>
   </div>
 </div>
+<!-- 开放时间闸门：未到 2026-12-24 20:00（北京时间）时独占全屏，不暴露任何页面内容与姓名 -->
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-card" id="lockCard">
+    <div class="lock-kicker">SEALED UNTIL THE HOUR</div>
+    <h2 class="lock-title" id="lockTitle">礼物将在 12月24日 20:00 开启</h2>
+    <div class="lock-cd" id="lockCd">
+      <div class="cd-cell"><span class="cd-num" id="lockD">0</span><span class="cd-unit">天</span></div>
+      <div class="cd-cell"><span class="cd-num" id="lockH">00</span><span class="cd-unit">时</span></div>
+      <div class="cd-cell"><span class="cd-num" id="lockM">00</span><span class="cd-unit">分</span></div>
+      <div class="cd-cell"><span class="cd-num" id="lockS">00</span><span class="cd-unit">秒</span></div>
+    </div>
+    <p class="lock-note">请到时候再来</p>
+  </div>
+</div>
+
 <script>
 (function(){
 'use strict';
@@ -1149,6 +1337,10 @@ var sName = '';            /* 姓名门校验通过前保持为空：不显示�
 /* 前置入口（gate）状态 */
 var GATE = { open:false, closing:false, started:false };
 var GATE_KEY = 'mc_recipient_v1';
+
+/* 开放时间闸门（lock）状态：北京时间 2026-12-24 20:00，用带时区偏移的字符串解析，不依赖访客本地时区 */
+var OPEN_AT = new Date('2026-12-24T20:00:00+08:00').getTime();
+var LOCK = { active:false, timer:0, outTimer:0, booted:false };
 
 /* 视口变化后重新判定（旋转 / 分屏 / 缩放） */
 function isMobileNow(){
@@ -3398,6 +3590,93 @@ function onGateClosed(){
   rafId = requestAnimationFrame(loop);
 }
 
+/* ============================================================
+   11b. 开放时间闸门（lock）：未到北京时间 2026-12-24 20:00 只显示倒计时
+   ============================================================ */
+/* ?open=1 为作者预览旁路：无条件跳过闸门，且不写入 localStorage */
+function isOpenBypass(){
+  try{ return /[?&]open=1(?:&|$)/.test(location.search || ''); }catch(e){ return false; }
+}
+
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+
+/* 数字刷新：仅在文本变化时替换；减少动态模式下不播缩放动画 */
+function setCdNum(id, text){
+  var el = byId(id);
+  if(!el) return;
+  if(el.textContent === text) return;
+  el.textContent = text;
+  if(REDUCED) return;
+  try{
+    el.classList.remove('tick');
+    void el.offsetWidth;
+    el.classList.add('tick');
+    setTimeout(function(){ el.classList.remove('tick'); }, 280);
+  }catch(e){}
+}
+
+/* 每秒刷新倒计时；返回 false 表示已到开放时刻 */
+function updateLockCd(){
+  var remain = OPEN_AT - Date.now();
+  if(remain <= 0){ unlockNow(); return false; }
+  /* 向上取整：最后一秒仍显示 01，到 0 才解锁 */
+  var total = Math.ceil(remain / 1000);
+  setCdNum('lockD', '' + Math.floor(total / 86400));
+  setCdNum('lockH', pad2(Math.floor((total % 86400) / 3600)));
+  setCdNum('lockM', pad2(Math.floor((total % 3600) / 60)));
+  setCdNum('lockS', pad2(total % 60));
+  return true;
+}
+
+/* 到点解锁：lock 层淡出 0.8s，露出原有姓名门（不自动进入，仍需手动输入姓名） */
+function unlockNow(){
+  if(!LOCK.active) return;
+  LOCK.active = false;
+  if(LOCK.timer){ clearInterval(LOCK.timer); LOCK.timer = 0; }
+
+  var lock = byId('lock');
+  var root = document.documentElement;
+  if(root && root.classList) root.classList.remove('locked');
+
+  if(lock){
+    if(REDUCED){
+      lock.style.display = 'none';
+    }else{
+      lock.classList.add('out');
+      LOCK.outTimer = setTimeout(function(){ lock.style.display = 'none'; }, 820);
+    }
+    lock.setAttribute('aria-hidden', 'true');
+  }
+
+  bootMain();                        /* 解锁后补跑主页面初始化，姓名门随之出现 */
+}
+
+/* 未到开放时刻则进入 lock 态：返回 true 表示当前被闸门拦住，主页面初始化需整体延后 */
+function startLockIfNeeded(){
+  if(isOpenBypass()) return false;                       /* 作者预览：无条件放行 */
+  if(Date.now() >= OPEN_AT) return false;                /* 已过开放时刻：与原有行为完全一致 */
+
+  LOCK.active = true;
+  var root = document.documentElement;
+  if(root && root.classList) root.classList.add('locked');
+
+  var lock = byId('lock');
+  if(lock){
+    lock.style.display = '';
+    lock.classList.remove('out');
+    lock.removeAttribute('aria-hidden');
+  }
+
+  if(!updateLockCd()) return LOCK.active;                /* 边界情况：判定瞬间已到点 */
+
+  LOCK.timer = setInterval(function(){ updateLockCd(); }, 1000);
+  /* 切回前台时立即校准一次，避免后台定时器被节流导致的延迟 */
+  document.addEventListener('visibilitychange', function(){
+    if(LOCK.active && !document.hidden) updateLockCd();
+  });
+  return LOCK.active;
+}
+
 function initGate(){
   var gate  = byId('gate');
   var input = byId('gateInput');
@@ -3586,6 +3865,16 @@ function initGate(){
 }
 
 function boot(){
+  /* 开放时间闸门：未到北京时间 2026-12-24 20:00 时整页初始化延后，只留 lock 层 */
+  if(startLockIfNeeded()) return;
+  bootMain();
+}
+
+/* 主页面初始化（原 boot 主体）：闸门到点解锁后同样从 unlockNow() 走这里 */
+function bootMain(){
+  if(LOCK.booted) return;
+  LOCK.booted = true;
+
   computeLayout();
   detectQuality();
   N = QUALITY.N;
