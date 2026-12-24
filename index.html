@@ -1396,7 +1396,8 @@ html::after{
    基准统一用带时区偏移的字符串解析，得到北京时间 2026-12-24 20:00 的绝对时间戳 */
 (function(){
   try{
-    var OPEN_AT = new Date('2026-12-24T20:00:00+08:00').getTime();
+    /* 时间闸门已关闭：原为 new Date('2026-12-24T20:00:00+08:00')，现 OPEN_AT=0，任何时刻都视为已开放，不再锁定首屏 */
+    var OPEN_AT = 0;
     var q = location.search || '';
     var bypass = /[?&]open=1(?:&|$)/.test(q);
     if(!bypass && Date.now() < OPEN_AT){
@@ -1537,8 +1538,8 @@ var sName = '';            /* 姓名门校验通过前保持为空：不显示�
 var GATE = { open:false, closing:false, started:false };
 var GATE_KEY = 'mc_recipient_v1';
 
-/* 开放时间闸门（lock）状态：北京时间 2026-12-24 20:00，用带时区偏移的字符串解析，不依赖访客本地时区 */
-var OPEN_AT = new Date('2026-12-24T20:00:00+08:00').getTime();
+/* 开放时间闸门（lock）状态：已关闭，OPEN_AT=0 表示任何时刻都视为已开放（原值 北京时间 2026-12-24 20:00） */
+var OPEN_AT = 0;
 var LOCK = { active:false, timer:0, outTimer:0, booted:false };
 
 /* 视口变化后重新判定（旋转 / 分屏 / 缩放） */
