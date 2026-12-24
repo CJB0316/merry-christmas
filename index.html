@@ -1323,6 +1323,73 @@ html::after{
 .lock-card .dust i:nth-child(8){left:78%;width:2px;height:2px;animation-duration:10.2s;animation-delay:-3.8s}
 .lock-card .dust i:nth-child(9){left:88%;width:3px;height:3px;animation-duration:11.2s;animation-delay:-5.2s}
 .lock-card .dust i:nth-child(10){left:93%;width:2px;height:2px;animation-duration:9.0s;animation-delay:-2.0s}
+
+/* ================= 手机端专项优化（仅移动断点，桌面端不受影响） ================= */
+@media (max-width:759px){
+  /* 1) 暗角减弱：边缘压暗收窄到 40% 档，金色主体重新变亮 */
+  html::before{
+    background:radial-gradient(120% 98% at 50% 46%,
+      rgba(0,0,0,0) 50%,
+      rgba(0,0,0,.09) 68%,
+      rgba(0,0,0,.22) 85%,
+      rgba(0,0,0,.40) 100%);
+  }
+  /* 2) 金属文字降级：四段渐变，去描边与外发光，消除小尺寸糊边 */
+  .title,.lock-title,.cd-num{
+    background-image:linear-gradient(176deg,#FFF3C4 0%,#FFD24A 38%,#C8891A 62%,#FFE9A8 100%);
+    -webkit-text-stroke:0;
+    text-shadow:none;
+  }
+  .title{filter:none;animation:none;opacity:1}
+  /* 3) 颗粒层降噪 */
+  html::after{opacity:.03}
+  /* 4) 卡片扫光：周期 6s、强度 0.06 */
+  .gate-card::after,.lock-card::after{animation-duration:6s;opacity:.06}
+  /* 5) 触控与排版：热区 ≥44px、输入框 ≥16px、卡片左右内边距 ≥20px */
+  .btn{min-height:44px}
+  .gate-input,.gate-btn{min-height:46px;height:auto}
+  .gate-input{padding-top:12px;padding-bottom:12px;font-size:16px}
+  .gate-btn{padding:13px 0;font-size:16px}
+  .gate-card{padding-left:20px;padding-right:20px}
+  .gate-inner{
+    padding-top:calc(var(--safe-t) + 18px);
+    padding-bottom:calc(var(--safe-b) + 22px);
+    padding-left:calc(var(--safe-l) + 14px);
+    padding-right:calc(var(--safe-r) + 14px);
+  }
+  /* 6) iPhone 底部安全区：控制条与门内底部留白 */
+  .ctrl{bottom:calc(var(--safe-b) + 14px)}
+  .gate.kb .gate-inner{padding-bottom:calc(var(--safe-b) + 40vh)}
+}
+/* 手机横屏（844×390 等）：同样走移动端渲染分支 */
+@media (max-height:560px) and (orientation:landscape){
+  html::before{
+    background:radial-gradient(120% 98% at 50% 46%,
+      rgba(0,0,0,0) 50%,rgba(0,0,0,.09) 68%,rgba(0,0,0,.22) 85%,rgba(0,0,0,.40) 100%);
+  }
+  html::after{opacity:.03}
+  .title,.lock-title,.cd-num{
+    background-image:linear-gradient(176deg,#FFF3C4 0%,#FFD24A 38%,#C8891A 62%,#FFE9A8 100%);
+    -webkit-text-stroke:0;text-shadow:none;
+  }
+  .title{filter:none;animation:none;opacity:1}
+  .gate-card::after,.lock-card::after{animation-duration:6s;opacity:.06}
+  .gate-card{padding-left:20px;padding-right:20px}
+  .gate-input,.gate-btn,.btn{min-height:44px}
+  .gate-input{font-size:16px}
+  .ctrl{bottom:calc(var(--safe-b) + 12px)}
+}
+/* 小屏（360×640 等）压缩纵向节奏，保证不裁切 */
+@media (max-width:759px) and (max-height:700px){
+  .gate-card{padding-top:18px;padding-bottom:16px;border-radius:20px}
+  .gate-kicker{font-size:9px;letter-spacing:.34em;text-indent:.34em}
+  .gate-title{margin-top:8px;font-size:16px;line-height:1.4}
+  .gate-form{margin-top:12px}
+  .gate-input,.gate-btn{min-height:44px}
+  .gate-input{padding-top:11px;padding-bottom:11px}
+  .gate-btn{padding:12px 0;margin-top:10px}
+  .gate-note{margin-top:8px;font-size:10px}
+}
 </style>
 <script>
 /* 开放时间闸门预判（head 内尽早执行，避免先闪出姓名门）：
