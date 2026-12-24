@@ -1192,6 +1192,137 @@ html.locked body > .lock{display:flex}
   .lock-card{animation:none}
   .cd-num.tick{animation:none}             /* 减少动态：数字不跳动、不缩放，只做数值刷新 */
 }
+
+/* ===== 质感升级层（纯视觉，覆盖在原样式之后，不改任何逻辑） ===== */
+/* 1) 全屏氛围：胶片颗粒噪点（静态 SVG 一次性生成）+ 四角暗角，不使用逐帧重绘 */
+html::before{
+  content:'';position:fixed;inset:0;z-index:6;pointer-events:none;
+  background:radial-gradient(118% 96% at 50% 45%,
+    rgba(0,0,0,0) 40%,rgba(0,0,0,.14) 66%,rgba(0,0,0,.26) 84%,rgba(0,0,0,.34) 100%);
+}
+html::after{
+  content:'';position:fixed;inset:0;z-index:7;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+  background-repeat:repeat;background-size:140px 140px;
+  opacity:.05;
+}
+/* 2) 金属质感文字：多层金色渐变 + 极细暗金描边 + 轻微外发光 */
+.title,.lock-title,.cd-num{
+  background-image:linear-gradient(176deg,#FFF0B8 0%,#FFD94F 16%,#FFC02B 36%,#C8891A 54%,#F2BA48 70%,#FFDE86 86%,#FFF6D8 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  -webkit-text-stroke:.7px rgba(150,104,26,.52);
+  paint-order:stroke fill;
+}
+.cd-num{-webkit-text-stroke-width:1px;-webkit-text-stroke-color:rgba(150,104,26,.55)}
+.cd-num{text-shadow:0 0 12px rgba(255,196,60,.52),0 0 28px rgba(255,140,0,.26)}
+.title{filter:drop-shadow(0 0 12px rgba(255,176,40,.28)) drop-shadow(0 0 34px rgba(255,140,0,.16))}
+.title{text-shadow:0 0 14px rgba(255,200,60,.62),0 0 36px rgba(255,158,20,.34),0 0 70px rgba(255,140,0,.18)}
+/* 3) 玻璃卡片：双重描边（外 1px 金 / 内 1px 白）+ 顶部斜向 12° 高光扫过（4s 一次） */
+.gate-card,.lock-card{
+  border:1px solid rgba(255,215,74,.28);
+  overflow:hidden;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.06) inset,
+    0 0 0 1px rgba(255,255,255,.06) inset,
+    0 0 0 1px rgba(255,215,74,.10) inset,
+    0 20px 64px rgba(0,0,0,.66),
+    0 0 48px rgba(255,140,0,.16);
+}
+.gate-card::after,.lock-card::after{
+  content:'';position:absolute;top:-40%;bottom:-40%;left:-45%;width:34%;
+  border-radius:inherit;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.10) 44%,
+    rgba(255,242,204,.14) 50%,rgba(255,255,255,.10) 56%,rgba(255,255,255,0) 100%);
+  transform:rotate(12deg) translateX(-260%);
+  animation:cardSheen 4s cubic-bezier(.42,0,.38,1) infinite;
+}
+@keyframes cardSheen{
+  0%{transform:rotate(12deg) translateX(-260%)}
+  62%,100%{transform:rotate(12deg) translateX(560%)}
+}
+/* 4) 主按钮：金属渐变（金→橙→金）+ 内高光上边线 + 外发光，hover 增亮并上浮 */
+.gate-btn{
+  background:linear-gradient(180deg,#FFE066 0%,#FFCE3C 24%,#FF9A26 56%,#FFD24A 82%,#FFE894 100%);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.62) inset,
+    0 0 0 1px rgba(255,242,204,.34) inset,
+    0 10px 26px rgba(255,140,0,.32),
+    0 0 26px rgba(255,180,40,.26);
+  transition:transform .15s ease,box-shadow .22s ease,filter .22s ease;
+}
+.gate-btn:hover{
+  filter:brightness(1.05) saturate(1.04);
+  transform:translateY(-1px);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.72) inset,
+    0 0 0 1px rgba(255,242,204,.46) inset,
+    0 14px 32px rgba(255,160,0,.42),
+    0 0 40px rgba(255,196,60,.46);
+}
+/* 5) 输入框：聚焦金色外发光 + 底部 2px 渐变下划线自中心展开 */
+.gate-input{
+  background-color:rgba(0,0,0,.38);
+  background-image:linear-gradient(90deg,rgba(255,215,74,0) 0%,#FFD74A 28%,#FFB300 50%,#FFD74A 72%,rgba(255,215,74,0) 100%);
+  background-repeat:no-repeat;background-position:50% 100%;background-size:0 2px;
+  transition:border-color .26s ease,box-shadow .26s ease,background-color .26s ease,background-size .32s ease;
+}
+.gate-input:focus,
+.gate-input:focus-visible,
+#gateInput:focus{
+  box-shadow:
+    0 0 0 1px rgba(255,215,74,.18) inset,
+    0 0 24px rgba(255,180,0,.26),
+    0 0 0 3px rgba(255,215,74,.10);
+  background-color:rgba(0,0,0,.38);
+  background-image:linear-gradient(90deg,rgba(255,215,74,0) 0%,#FFD74A 28%,#FFB300 50%,#FFD74A 72%,rgba(255,215,74,0) 100%);
+  background-repeat:no-repeat;background-position:50% 100%;
+  background-size:100% 2px;
+}
+/* 6) 锁屏卡片内金色微粒（仅桌面显示） */
+.lock-card .dust{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:none;pointer-events:none}
+@media (min-width:760px){.lock-card .dust{display:block}}
+.lock-card .dust i{
+  position:absolute;bottom:8%;width:3px;height:3px;border-radius:50%;
+  background:radial-gradient(circle,#FFF6D0 0%,#FFD24A 60%,rgba(255,200,80,.6) 100%);
+  box-shadow:0 0 8px rgba(255,205,90,.7);
+  opacity:0;animation-name:dustFloat;animation-timing-function:linear;animation-iteration-count:infinite;
+}
+@keyframes dustFloat{
+  0%{transform:translateY(0) scale(.7);opacity:0}
+  18%{opacity:.6}
+  70%{opacity:.34}
+  100%{transform:translateY(-210px) scale(1.05);opacity:0}
+}
+/* 7) 祝福语：字距与极淡金色渐变 */
+.msg .l1,.msg .l2{
+  letter-spacing:.02em;
+  background-image:linear-gradient(180deg,#FFF6DE 0%,#FFE1A0 54%,#E8BF74 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+/* 移动端性能保护：关闭噪点混合模式与卡片扫光混合开销，仅保留静态颗粒与暗角 */
+@media (max-width:759px){
+  html::after{opacity:.05}
+  .gate-card::after,.lock-card::after{animation-duration:6s}
+}
+@media (prefers-reduced-motion: reduce){
+  .gate-card::after,.lock-card::after{animation:none;opacity:0}
+  .lock-card .dust{display:none}
+  .gate-btn:hover{transform:none}
+  .gate-input{transition:none}
+  .title{filter:none}
+}
+.lock-card .dust i:nth-child(1){left:7%;width:2px;height:2px;animation-duration:8.4s;animation-delay:-0.0s}
+.lock-card .dust i:nth-child(2){left:17%;width:3px;height:3px;animation-duration:10.6s;animation-delay:-1.6s}
+.lock-card .dust i:nth-child(3){left:28%;width:2px;height:2px;animation-duration:9.2s;animation-delay:-3.1s}
+.lock-card .dust i:nth-child(4){left:38%;width:3px;height:3px;animation-duration:11.8s;animation-delay:-0.8s}
+.lock-card .dust i:nth-child(5){left:49%;width:2px;height:2px;animation-duration:8.8s;animation-delay:-2.4s}
+.lock-card .dust i:nth-child(6){left:58%;width:4px;height:4px;animation-duration:12.4s;animation-delay:-4.6s}
+.lock-card .dust i:nth-child(7){left:69%;width:3px;height:3px;animation-duration:9.6s;animation-delay:-1.2s}
+.lock-card .dust i:nth-child(8){left:78%;width:2px;height:2px;animation-duration:10.2s;animation-delay:-3.8s}
+.lock-card .dust i:nth-child(9){left:88%;width:3px;height:3px;animation-duration:11.2s;animation-delay:-5.2s}
+.lock-card .dust i:nth-child(10){left:93%;width:2px;height:2px;animation-duration:9.0s;animation-delay:-2.0s}
 </style>
 <script>
 /* 开放时间闸门预判（head 内尽早执行，避免先闪出姓名门）：
@@ -1297,6 +1428,7 @@ html.locked body > .lock{display:flex}
       <div class="cd-cell"><span class="cd-num" id="lockM">00</span><span class="cd-unit">分</span></div>
       <div class="cd-cell"><span class="cd-num" id="lockS">00</span><span class="cd-unit">秒</span></div>
     </div>
+    <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p class="lock-note">请到时候再来</p>
   </div>
 </div>
